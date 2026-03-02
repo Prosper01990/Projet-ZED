@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZED Library — Micro Learning</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,600;0,9..144,800;1,9..144,300;1,9..144,600&family=DM+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#F5F0E8;--bg2:#EDE6D6;--surface:#FFFFFF;--surface2:#FAF7F2;
+  --border:#D9D0BC;--border2:#C8BCA8;
+  --terra:#C4572A;--forest:#2A5C45;--gold:#B8892A;
+  --indigo:#3D3580;--rose:#B84A6E;
+  --ink:#1A1510;--ink2:#3D3526;--muted:#8A7D68;--subtle:#B5A990;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--ink);font-family:'Instrument Sans',sans-serif;min-height:100vh;cursor:none;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;z-index:0;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");opacity:.4}
+
+/* ── CURSOR ── */
+.cur{position:fixed;z-index:9999;pointer-events:none;transform:translate(-50%,-50%);mix-blend-mode:multiply}
+.cur-dot{width:10px;height:10px;background:var(--terra);border-radius:50%}
+.cur-ring{position:fixed;width:36px;height:36px;border:1.5px solid rgba(196,87,42,.35);border-radius:50%;z-index:9998;pointer-events:none;transform:translate(-50%,-50%);transition:width .22s,height .22s}
+
+/* ── TOPBAR ── */
+.topbar{position:sticky;top:0;z-index:200;display:flex;align-items:center;gap:1rem;padding:.7rem 1.8rem;background:rgba(245,240,232,.96);backdrop-filter:blur(20px);border-bottom:1px solid var(--border)}
+.logo{font-family:'Fraunces',serif;font-size:1.5rem;font-weight:800;color:var(--ink);letter-spacing:-.02em;text-decoration:none}
+.logo span{color:var(--terra)}
+.breadcrumb{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.2em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:.35rem}
+.breadcrumb::before{content:'→';color:var(--subtle)}
+.top-search{flex:1;max-width:360px;margin:0 auto;display:flex;align-items:center;gap:.6rem;background:var(--surface);border:1px solid var(--border);padding:.42rem .9rem;border-radius:100px;transition:border-color .2s,box-shadow .2s}
+.top-search:focus-within{border-color:var(--terra);box-shadow:0 0 0 3px rgba(196,87,42,.1)}
+.top-search input{background:none;border:none;font-family:'Instrument Sans',sans-serif;font-size:.82rem;color:var(--ink);outline:none;flex:1}
+.top-search input::placeholder{color:var(--subtle)}
+.top-right{margin-left:auto;display:flex;align-items:center;gap:.7rem}
+.prog-chip{display:flex;align-items:center;gap:.5rem;background:var(--surface);border:1px solid var(--border);padding:.3rem .8rem;border-radius:100px;font-family:'DM Mono',monospace;font-size:.58rem;color:var(--gold);white-space:nowrap}
+.prog-bar-mini{width:44px;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.prog-bar-fill{height:100%;background:linear-gradient(90deg,var(--gold),var(--terra));border-radius:2px;transition:width .6s}
+.top-icon{width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:var(--surface);display:flex;align-items:center;justify-content:center;cursor:none;font-size:.85rem;transition:all .2s;text-decoration:none;flex-shrink:0}
+.top-icon:hover{border-color:var(--terra);background:rgba(196,87,42,.06)}
+
+/* ── HERO ── */
+.hero{padding:3rem 1.8rem 2rem;position:relative;z-index:1;display:grid;grid-template-columns:1fr auto;gap:2rem;align-items:end;border-bottom:2px solid var(--ink)}
+.hero-kicker{font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.28em;text-transform:uppercase;color:var(--terra);margin-bottom:.9rem;display:flex;align-items:center;gap:.5rem}
+.hero-kicker::before{content:'';width:20px;height:1px;background:var(--terra)}
+.hero-title{font-family:'Fraunces',serif;font-size:clamp(2.6rem,5vw,5.2rem);font-weight:800;line-height:.88;letter-spacing:-.03em;color:var(--ink)}
+.hero-title em{font-style:italic;font-weight:300;color:var(--terra)}
+.hero-desc{margin-top:1.1rem;font-size:.9rem;color:var(--ink2);line-height:1.7;max-width:500px}
+.hero-stats{display:flex;gap:1.8rem;margin-top:1.8rem;padding-top:1.3rem;border-top:1px solid var(--border)}
+.h-stat{text-align:left}
+.h-stat-num{font-family:'Fraunces',serif;font-size:2rem;font-weight:800;color:var(--ink);line-height:1}
+.h-stat-lbl{font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.13em;color:var(--muted);text-transform:uppercase;margin-top:.15rem}
+.hero-aside{display:flex;flex-direction:column;align-items:flex-end;gap:.5rem;padding-bottom:.3rem}
+.hero-edition{font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.18em;color:var(--subtle);text-transform:uppercase;margin-bottom:.2rem}
+.h-pill{font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.1em;padding:.2rem .62rem;border:1px solid currentColor;text-transform:uppercase;border-radius:100px}
+
+/* ── FORMAT SWITCHER — the innovation ── */
+.format-switcher{
+  display:flex;align-items:stretch;
+  position:sticky;top:54px;z-index:100;
+  border-bottom:1px solid var(--border);
+  background:var(--bg);
+}
+.fmt-tab{
+  position:relative;flex:0 0 auto;
+  display:flex;align-items:center;gap:.6rem;
+  padding:.9rem 2rem;cursor:none;
+  font-family:'DM Mono',monospace;font-size:.62rem;letter-spacing:.15em;text-transform:uppercase;
+  color:var(--muted);background:none;border:none;border-right:1px solid var(--border);
+  border-bottom:3px solid transparent;transition:all .25s;
+}
+.fmt-tab:hover{color:var(--ink);background:var(--surface2)}
+.fmt-tab.active{color:var(--ink);border-bottom-color:var(--ink);background:var(--surface)}
+.fmt-tab .fmt-icon{font-size:1.1rem;transition:transform .25s}
+.fmt-tab:hover .fmt-icon{transform:scale(1.15)}
+.fmt-tab .fmt-badge{font-size:.48rem;background:var(--border2);color:var(--muted);padding:.1rem .42rem;border-radius:100px;transition:all .25s}
+.fmt-tab.active .fmt-badge{background:var(--terra);color:#fff}
+.fmt-indicator{flex:1;display:flex;align-items:center;justify-content:flex-end;padding:0 1.8rem;gap:.8rem}
+.fmt-indicator-text{font-family:'DM Mono',monospace;font-size:.55rem;color:var(--muted);letter-spacing:.1em}
+
+/* ── CAT NAV ── */
+.cat-nav{position:sticky;top:105px;z-index:90;display:flex;background:var(--bg2);border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.cat-nav::-webkit-scrollbar{display:none}
+.cat-btn{flex-shrink:0;display:flex;align-items:center;gap:.4rem;padding:.6rem 1.1rem;cursor:none;font-family:'DM Mono',monospace;font-size:.58rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);border:none;border-right:1px solid var(--border);border-bottom:2px solid transparent;background:none;transition:all .2s;white-space:nowrap}
+.cat-btn:hover{color:var(--ink);background:rgba(255,255,255,.5)}
+.cat-btn.active{color:var(--ink);border-bottom-color:var(--terra);background:var(--surface2)}
+.cat-n{font-size:.46rem;background:var(--terra);color:#fff;padding:.07rem .3rem;border-radius:100px}
+
+/* ── LAYOUT ── */
+.main-layout{display:grid;grid-template-columns:1fr 268px;gap:0;position:relative;z-index:1}
+.feed{padding:1.8rem;border-right:1px solid var(--border);min-width:0}
+.sidebar{padding:1.4rem;position:sticky;top:160px;height:fit-content;max-height:calc(100vh - 160px);overflow-y:auto}
+
+/* ── SECTION UTILS ── */
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:1.2rem;padding-bottom:.7rem;border-bottom:1px solid var(--border)}
+.sec-title{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+.sec-title .ac{color:var(--terra);font-style:italic}
+.see-all{font-family:'DM Mono',monospace;font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);cursor:none;transition:color .2s;background:none;border:none}
+.see-all:hover{color:var(--terra)}
+.divider{display:flex;align-items:center;gap:1rem;margin:1.8rem 0 1.2rem;padding:.85rem 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);font-family:'DM Mono',monospace;font-size:.55rem;letter-spacing:.18em;text-transform:uppercase;color:var(--muted)}
+.div-line{flex:1;height:1px;background:var(--border)}
+.div-orn{color:var(--terra)}
+
+/* ══════════════════════════════════
+   VIDEO CARDS
+══════════════════════════════════ */
+.card-feat{display:grid;grid-template-columns:1.1fr 1fr;background:var(--surface);border:1px solid var(--border);overflow:hidden;margin-bottom:1.5rem;transition:box-shadow .3s,transform .2s;cursor:none}
+.card-feat:hover{box-shadow:0 10px 36px rgba(26,21,16,.11);transform:translateY(-2px)}
+.feat-img{position:relative;overflow:hidden;min-height:240px;background:var(--bg2)}
+.feat-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.card-feat:hover .feat-img img{transform:scale(1.04)}
+.feat-img .pov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(26,21,16,.18);opacity:0;transition:opacity .3s}
+.card-feat:hover .pov{opacity:1}
+.play-circle{width:56px;height:56px;border-radius:50%;background:rgba(245,240,232,.93);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;font-size:1.1rem;padding-left:3px;transition:transform .2s;border:1px solid rgba(196,87,42,.3)}
+.card-feat:hover .play-circle{transform:scale(1.08)}
+.feat-body{padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between}
+.cat-tag{display:inline-flex;align-items:center;gap:.35rem;font-family:'DM Mono',monospace;font-size:.52rem;letter-spacing:.16em;text-transform:uppercase;padding:.2rem .6rem;border-radius:2px;margin-bottom:.9rem}
+.feat-title{font-family:'Fraunces',serif;font-size:1.28rem;font-weight:600;line-height:1.2;letter-spacing:-.02em;color:var(--ink);transition:color .2s}
+.card-feat:hover .feat-title{color:var(--terra)}
+.feat-desc{font-size:.8rem;color:var(--ink2);line-height:1.65;margin-top:.6rem}
+.card-meta{display:flex;align-items:center;gap:.6rem;margin-top:1rem;padding-top:.85rem;border-top:1px solid var(--border);flex-wrap:wrap}
+.aut-name{font-size:.72rem;font-weight:600;color:var(--ink2)}
+.aut-role{font-family:'DM Mono',monospace;font-size:.48rem;color:var(--muted)}
+.dur-lbl{font-family:'DM Mono',monospace;font-size:.54rem;color:var(--muted);white-space:nowrap;margin-left:auto}
+.watch-btn{display:flex;align-items:center;gap:.3rem;background:var(--ink);color:var(--bg);font-family:'DM Mono',monospace;font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.36rem .78rem;border:none;cursor:none;transition:all .2s;flex-shrink:0}
+.watch-btn:hover{background:var(--terra)}
+.save-btn{width:28px;height:28px;border:1px solid var(--border);border-radius:50%;background:none;cursor:none;display:flex;align-items:center;justify-content:center;font-size:.72rem;transition:all .2s;color:var(--muted);flex-shrink:0}
+.save-btn:hover,.save-btn.saved{border-color:var(--terra);color:var(--terra);background:rgba(196,87,42,.06)}
+.cards-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.8rem}
+.card-g{background:var(--surface);border:1px solid var(--border);overflow:hidden;cursor:none;transition:all .25s}
+.card-g:hover{box-shadow:0 6px 24px rgba(26,21,16,.09);transform:translateY(-3px)}
+.g-img{position:relative;overflow:hidden;aspect-ratio:16/9;background:var(--bg2)}
+.g-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.card-g:hover .g-img img{transform:scale(1.05)}
+.g-img .gp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(26,21,16,.22);opacity:0;transition:opacity .3s}
+.card-g:hover .gp{opacity:1}
+.mini-play{width:40px;height:40px;border-radius:50%;background:rgba(245,240,232,.9);display:flex;align-items:center;justify-content:center;font-size:.9rem;padding-left:2px}
+.g-dur{position:absolute;bottom:.35rem;right:.35rem;background:rgba(26,21,16,.76);font-family:'DM Mono',monospace;font-size:.5rem;color:#fff;padding:.12rem .38rem}
+.g-new{position:absolute;top:.4rem;left:.4rem;background:var(--terra);color:#fff;font-family:'DM Mono',monospace;font-size:.44rem;letter-spacing:.1em;padding:.12rem .4rem;text-transform:uppercase}
+.g-body{padding:.9rem}
+.g-title{font-family:'Fraunces',serif;font-size:.9rem;font-weight:600;line-height:1.28;letter-spacing:-.01em;color:var(--ink);transition:color .2s;margin-bottom:.4rem}
+.card-g:hover .g-title{color:var(--terra)}
+.g-desc{font-size:.72rem;color:var(--muted);line-height:1.5;margin-bottom:.55rem}
+.g-foot{display:flex;align-items:center;justify-content:space-between;padding-top:.5rem;border-top:1px solid var(--border)}
+.g-views{font-family:'DM Mono',monospace;font-size:.5rem;color:var(--subtle)}
+.g-tag{font-family:'DM Mono',monospace;font-size:.46rem;letter-spacing:.1em;text-transform:uppercase;padding:.12rem .4rem}
+.cards-list{display:flex;flex-direction:column;gap:.65rem;margin-bottom:1.8rem}
+.card-l{display:flex;gap:.9rem;background:var(--surface);border:1px solid var(--border);overflow:hidden;cursor:none;transition:all .2s;padding:.85rem;align-items:center}
+.card-l:hover{box-shadow:0 4px 16px rgba(26,21,16,.07);border-color:var(--border2)}
+.l-img{width:104px;min-width:104px;aspect-ratio:16/9;overflow:hidden;background:var(--bg2);position:relative}
+.l-img img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.card-l:hover .l-img img{transform:scale(1.06)}
+.l-img .lp{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(26,21,16,.26);opacity:0;transition:opacity .3s}
+.card-l:hover .lp{opacity:1}
+.lp-icon{width:26px;height:26px;border-radius:50%;background:rgba(245,240,232,.9);display:flex;align-items:center;justify-content:center;font-size:.65rem;padding-left:1px}
+.l-body{flex:1;min-width:0}
+.l-title{font-family:'Fraunces',serif;font-size:.9rem;font-weight:600;color:var(--ink);letter-spacing:-.01em;line-height:1.28;margin-bottom:.3rem;transition:color .2s}
+.card-l:hover .l-title{color:var(--terra)}
+.l-desc{font-size:.7rem;color:var(--muted);line-height:1.5;margin-bottom:.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.l-foot{display:flex;align-items:center;gap:.5rem}
+.l-meta{font-family:'DM Mono',monospace;font-size:.48rem;color:var(--subtle)}
+
+/* ══════════════════════════════════
+   EBOOK SECTION — distinct identity
+══════════════════════════════════ */
+/* Ebook "newspaper" featured */
+.eb-feat-wrap{
+  display:grid;grid-template-columns:200px 1fr;
+  background:var(--surface);border:1px solid var(--border);
+  overflow:hidden;margin-bottom:1.5rem;
+  transition:box-shadow .3s,transform .2s;cursor:none;
+}
+.eb-feat-wrap:hover{box-shadow:0 10px 36px rgba(26,21,16,.11);transform:translateY(-2px)}
+.eb-cover{
+  position:relative;overflow:hidden;
+  display:flex;align-items:stretch;
+}
+.eb-cover-art{
+  width:100%;display:flex;align-items:center;justify-content:center;
+  font-size:5rem;
+  background:var(--eb-gradient,linear-gradient(135deg,var(--terra),var(--gold)));
+  transition:transform .5s;
+}
+.eb-feat-wrap:hover .eb-cover-art{transform:scale(1.04)}
+.eb-cover-overlay{
+  position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  background:rgba(26,21,16,.2);opacity:0;transition:opacity .3s;
+}
+.eb-feat-wrap:hover .eb-cover-overlay{opacity:1}
+.read-circle{width:52px;height:52px;border-radius:50%;background:rgba(245,240,232,.93);display:flex;align-items:center;justify-content:center;font-size:1.1rem;transition:transform .2s;border:1px solid rgba(196,87,42,.3)}
+.eb-feat-wrap:hover .read-circle{transform:scale(1.08)}
+.eb-feat-body{padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between}
+.eb-free-tag{display:inline-flex;align-items:center;gap:.3rem;font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.14em;text-transform:uppercase;padding:.16rem .52rem;border:1px solid rgba(42,92,69,.35);color:var(--forest);background:rgba(42,92,69,.07);border-radius:1px;margin-bottom:.8rem}
+.eb-feat-title{font-family:'Fraunces',serif;font-size:1.3rem;font-weight:700;line-height:1.18;letter-spacing:-.025em;color:var(--ink);transition:color .2s}
+.eb-feat-wrap:hover .eb-feat-title{color:var(--terra)}
+.eb-feat-sub{font-family:'Fraunces',serif;font-style:italic;font-size:.95rem;color:var(--muted);margin-top:.12rem;margin-bottom:.6rem}
+.eb-feat-desc{font-size:.8rem;color:var(--ink2);line-height:1.65}
+.eb-feat-meta{display:flex;align-items:center;gap:.7rem;margin-top:.9rem;padding-top:.85rem;border-top:1px solid var(--border);flex-wrap:wrap}
+.eb-author-line{font-family:'DM Mono',monospace;font-size:.54rem;color:var(--muted);flex:1}
+.eb-pages{font-family:'DM Mono',monospace;font-size:.52rem;color:var(--subtle)}
+.read-btn{display:flex;align-items:center;gap:.35rem;background:var(--terra);color:#fff;font-family:'DM Mono',monospace;font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;padding:.38rem .85rem;border:none;cursor:none;transition:all .2s;flex-shrink:0}
+.read-btn:hover{background:var(--ink)}
+
+/* Ebook card grid — taller portrait cards */
+.cards-eb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.8rem}
+.card-eb{background:var(--surface);border:1px solid var(--border);overflow:hidden;cursor:none;transition:all .25s;display:flex;flex-direction:column}
+.card-eb:hover{box-shadow:0 6px 24px rgba(26,21,16,.1);transform:translateY(-3px)}
+.eb-thumb{
+  aspect-ratio:3/4;position:relative;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  font-size:3.5rem;
+  background:var(--eb-gradient,linear-gradient(135deg,var(--terra),var(--gold)));
+  transition:transform .5s;
+}
+.card-eb:hover .eb-thumb{transform:scale(1.03)}
+.eb-ribbon{position:absolute;top:0;left:0;font-family:'DM Mono',monospace;font-size:.44rem;letter-spacing:.1em;text-transform:uppercase;padding:.16rem .58rem .16rem .42rem;color:#fff}
+.eb-ribbon.free{background:var(--forest)}
+.eb-ribbon.new{background:var(--terra)}
+.eb-body{padding:.85rem;flex:1;display:flex;flex-direction:column;gap:.3rem}
+.eb-cat-lbl{font-family:'DM Mono',monospace;font-size:.48rem;letter-spacing:.14em;text-transform:uppercase}
+.eb-title{font-family:'Fraunces',serif;font-size:.88rem;font-weight:700;line-height:1.24;letter-spacing:-.01em;color:var(--ink);transition:color .2s}
+.card-eb:hover .eb-title{color:var(--terra)}
+.eb-author{font-family:'DM Mono',monospace;font-size:.48rem;color:var(--subtle)}
+.eb-desc{font-size:.7rem;color:var(--muted);line-height:1.5;flex:1}
+.eb-foot{display:flex;align-items:center;justify-content:space-between;margin-top:.6rem;padding-top:.5rem;border-top:1px solid var(--border)}
+.eb-pages-lbl{font-family:'DM Mono',monospace;font-size:.48rem;color:var(--subtle)}
+.eb-cta{font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.08em;text-transform:uppercase;padding:.2rem .55rem;background:var(--ink);color:var(--bg);border:none;cursor:none;transition:background .2s}
+.eb-cta:hover{background:var(--terra)}
+
+/* ── DISCUSS BUTTON — the magic link ── */
+.discuss-link{
+  display:inline-flex;align-items:center;gap:.5rem;
+  padding:.38rem .85rem;
+  border:1px solid rgba(42,92,69,.3);
+  background:rgba(42,92,69,.06);color:var(--forest);
+  font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;
+  cursor:none;transition:all .2s;text-decoration:none;
+}
+.discuss-link:hover{background:rgba(42,92,69,.13);border-color:var(--forest)}
+.discuss-dot{width:6px;height:6px;border-radius:50%;background:var(--forest);animation:blink 2s infinite;flex-shrink:0}
+@keyframes blink{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(1.3)}}
+
+/* ── MODAL ── */
+.overlay{position:fixed;inset:0;z-index:500;background:rgba(26,21,16,.9);backdrop-filter:blur(16px);display:none;align-items:center;justify-content:center;padding:1.5rem}
+.overlay.open{display:flex;animation:ovIn .3s ease}
+@keyframes ovIn{from{opacity:0}to{opacity:1}}
+.modal{background:var(--surface);border:1px solid var(--border);width:100%;max-width:820px;max-height:90vh;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 32px 80px rgba(0,0,0,.35);animation:modalSlide .3s ease}
+@keyframes modalSlide{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* video player area */
+.player-wrap{position:relative;background:#111;aspect-ratio:16/9;width:100%;flex-shrink:0}
+.player-wrap iframe{width:100%;height:100%;border:none;position:absolute;inset:0}
+.player-bg{position:absolute;inset:0;object-fit:cover;width:100%;height:100%;opacity:.35}
+.player-cover{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.8rem;z-index:1}
+.big-play{width:68px;height:68px;border-radius:50%;background:rgba(245,240,232,.95);display:flex;align-items:center;justify-content:center;font-size:1.5rem;padding-left:4px;cursor:none;transition:transform .2s;border:1px solid rgba(196,87,42,.2)}
+.big-play:hover{transform:scale(1.1)}
+.play-hint{font-family:'DM Mono',monospace;font-size:.56rem;color:rgba(255,255,255,.65);letter-spacing:.12em}
+
+/* ebook reader pane */
+.eb-reader-pane{display:flex;background:var(--bg2);border-bottom:1px solid var(--border);min-height:200px;flex-shrink:0}
+.eb-reader-cover{width:130px;min-width:130px;display:flex;align-items:center;justify-content:center;font-size:4rem;flex-shrink:0}
+.eb-reader-info{flex:1;padding:1.3rem 1.5rem;display:flex;flex-direction:column;justify-content:space-between;border-left:1px solid var(--border)}
+.eb-reader-cat{font-family:'DM Mono',monospace;font-size:.5rem;letter-spacing:.18em;text-transform:uppercase;margin-bottom:.5rem}
+.eb-reader-title{font-family:'Fraunces',serif;font-size:1.25rem;font-weight:700;line-height:1.18;letter-spacing:-.025em;color:var(--ink)}
+.eb-reader-sub{font-family:'Fraunces',serif;font-style:italic;font-size:.9rem;color:var(--muted);margin-top:.15rem}
+.eb-reader-by{font-family:'DM Mono',monospace;font-size:.54rem;color:var(--muted);margin-top:.55rem}
+.eb-reader-actions{display:flex;align-items:center;gap:.55rem;margin-top:.8rem;flex-wrap:wrap}
+.eb-dl-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .85rem;background:var(--terra);color:#fff;font-family:'DM Mono',monospace;font-size:.54rem;letter-spacing:.1em;text-transform:uppercase;border:none;cursor:none;transition:background .2s}
+.eb-dl-btn:hover{background:var(--ink)}
+.eb-pages-stat{font-family:'DM Mono',monospace;font-size:.52rem;color:var(--subtle)}
+
+/* chapter list inside modal */
+.chapters-preview{margin-top:.9rem;border:1px solid var(--border)}
+.chapters-header{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.15em;text-transform:uppercase;color:var(--muted);padding:.6rem .9rem;border-bottom:1px solid var(--border);background:var(--bg2)}
+.chapter-row{display:flex;align-items:baseline;gap:.6rem;padding:.35rem .9rem;border-bottom:1px solid var(--border);font-size:.78rem;color:var(--ink2);transition:background .15s;cursor:default}
+.chapter-row:last-child{border-bottom:none}
+.chapter-row:hover{background:var(--bg2)}
+.ch-n{font-family:'DM Mono',monospace;font-size:.5rem;color:var(--subtle);min-width:26px;flex-shrink:0}
+
+/* modal bottom */
+.modal-body{padding:1.2rem 1.5rem;overflow-y:auto;flex:1}
+.m-hrow{display:flex;align-items:flex-start;gap:.8rem;margin-bottom:.6rem}
+.m-title{font-family:'Fraunces',serif;font-size:1.1rem;font-weight:600;letter-spacing:-.02em;color:var(--ink);flex:1;line-height:1.3}
+.close-x{width:30px;height:30px;border:1px solid var(--border);border-radius:50%;background:none;cursor:none;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--muted);transition:all .2s;flex-shrink:0}
+.close-x:hover{border-color:var(--terra);color:var(--terra)}
+.m-meta{display:flex;align-items:center;gap:.8rem;flex-wrap:wrap;padding:.6rem 0 .85rem;border-bottom:1px solid var(--border);margin-bottom:.7rem}
+.m-desc{font-size:.82rem;color:var(--ink2);line-height:1.7}
+.m-acts{display:flex;gap:.5rem;margin-top:.9rem;flex-wrap:wrap;align-items:center;padding-top:.9rem;border-top:1px solid var(--border)}
+.m-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.38rem .78rem;border:1px solid var(--border);background:none;font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);cursor:none;transition:all .2s;text-decoration:none}
+.m-btn:hover,.m-btn.on{border-color:var(--terra);color:var(--terra);background:rgba(196,87,42,.06)}
+.m-btn.prim{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.m-btn.prim:hover{background:var(--terra);border-color:var(--terra)}
+
+/* ── SIDEBAR ── */
+.sb-block{margin-bottom:1.8rem}
+.sb-title{font-family:'Fraunces',serif;font-size:.92rem;font-weight:600;color:var(--ink);margin-bottom:.9rem;padding-bottom:.5rem;border-bottom:1px solid var(--border)}
+.path-item{display:flex;align-items:center;gap:.7rem;padding:.6rem 0;border-bottom:1px solid var(--border);cursor:none;transition:all .2s}
+.path-item:last-child{border-bottom:none}
+.path-item:hover .p-name{color:var(--terra)}
+.p-icon{width:34px;height:34px;border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:.9rem;flex-shrink:0}
+.p-name{font-size:.76rem;font-weight:600;color:var(--ink);transition:color .2s}
+.p-row{display:flex;align-items:center;gap:.4rem;margin-top:.22rem}
+.p-track{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden}
+.p-fill{height:100%;border-radius:2px;transition:width .6s}
+.p-pct{font-family:'DM Mono',monospace;font-size:.5rem;color:var(--muted)}
+.trend-item{display:flex;gap:.55rem;padding:.55rem 0;border-bottom:1px solid var(--border);cursor:none}
+.trend-item:last-child{border-bottom:none}
+.trend-item:hover .t-title{color:var(--terra)}
+.t-num{font-family:'Fraunces',serif;font-size:1.2rem;font-weight:800;color:var(--border2);line-height:1;flex-shrink:0;min-width:20px}
+.t-title{font-size:.75rem;font-weight:600;color:var(--ink);line-height:1.28;transition:color .2s;margin-bottom:.12rem}
+.t-meta{font-family:'DM Mono',monospace;font-size:.48rem;color:var(--subtle)}
+.sb-discuss{background:rgba(42,92,69,.06);border:1px solid rgba(42,92,69,.2);padding:.9rem;margin-top:.5rem}
+.sb-discuss-title{font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.14em;text-transform:uppercase;color:var(--forest);margin-bottom:.5rem;display:flex;align-items:center;gap:.4rem}
+.sb-discuss-text{font-size:.76rem;color:var(--ink2);line-height:1.6;margin-bottom:.7rem}
+.sb-discuss-btn{display:flex;align-items:center;justify-content:center;gap:.5rem;background:var(--forest);color:#fff;padding:.45rem .9rem;font-family:'DM Mono',monospace;font-size:.56rem;letter-spacing:.1em;text-transform:uppercase;text-decoration:none;transition:background .2s;cursor:none}
+.sb-discuss-btn:hover{background:var(--ink)}
+
+/* ── CAT COLORS ── */
+.ct-m{background:rgba(196,87,42,.1);color:var(--terra);border:1px solid rgba(196,87,42,.25)}
+.ct-d{background:rgba(61,53,128,.1);color:var(--indigo);border:1px solid rgba(61,53,128,.25)}
+.ct-f{background:rgba(184,137,42,.1);color:var(--gold);border:1px solid rgba(184,137,42,.25)}
+.ct-l{background:rgba(42,92,69,.1);color:var(--forest);border:1px solid rgba(42,92,69,.25)}
+.ct-de{background:rgba(184,74,110,.1);color:var(--rose);border:1px solid rgba(184,74,110,.25)}
+.ct-ia{background:rgba(61,53,128,.12);color:var(--indigo);border:1px solid rgba(61,53,128,.3)}
+.tg-m{background:rgba(196,87,42,.08);color:var(--terra)}
+.tg-d{background:rgba(61,53,128,.08);color:var(--indigo)}
+.tg-f{background:rgba(184,137,42,.08);color:var(--gold)}
+.tg-l{background:rgba(42,92,69,.08);color:var(--forest)}
+.tg-de{background:rgba(184,74,110,.08);color:var(--rose)}
+.tg-ia{background:rgba(61,53,128,.1);color:var(--indigo)}
+
+/* ── REVEAL ── */
+.rv{opacity:0;transform:translateY(14px);transition:opacity .42s ease,transform .42s ease}
+.rv.in{opacity:1;transform:translateY(0)}
+
+/* ── TOAST ── */
+.toasts{position:fixed;bottom:1.5rem;right:1.5rem;z-index:700;display:flex;flex-direction:column;gap:.4rem}
+.toast{background:var(--ink);color:var(--bg);padding:.65rem 1rem;display:flex;align-items:center;gap:.55rem;font-size:.78rem;animation:toastIn .3s ease;box-shadow:0 8px 24px rgba(0,0,0,.22);max-width:300px}
+@keyframes toastIn{from{transform:translateX(110%);opacity:0}to{transform:translateX(0);opacity:1}}
+
+/* ── RESPONSIVE ── */
+@media(max-width:1100px){.cards-eb-grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:1024px){.main-layout{grid-template-columns:1fr}.sidebar{display:none}}
+@media(max-width:768px){
+  body{cursor:auto}.cur,.cur-ring{display:none}
+  .topbar{padding:.5rem .9rem;gap:.6rem}
+  .breadcrumb,.prog-chip{display:none}
+  .top-search{flex:1;max-width:unset}
+  .hero{grid-template-columns:1fr;padding:1.8rem 1rem 1.3rem;gap:1rem}
+  .hero-aside{flex-direction:row;flex-wrap:wrap}
+  .hero-title{font-size:2.3rem}
+  .format-switcher{top:48px}
+  .cat-nav{top:100px}
+  .feed{padding:1rem}
+  .card-feat{grid-template-columns:1fr}.feat-img{min-height:180px}
+  .cards-grid{grid-template-columns:1fr 1fr;gap:.75rem}
+  .cards-eb-grid{grid-template-columns:1fr 1fr;gap:.75rem}
+  .eb-feat-wrap{grid-template-columns:1fr}.eb-cover{min-height:180px}
+  .overlay{padding:0;align-items:flex-end}
+  .modal{max-height:92svh;max-width:100%;border-radius:16px 16px 0 0;align-self:flex-end}
+  .modal-body{padding:.9rem 1rem}
+  .eb-reader-pane{flex-direction:column}
+  .eb-reader-cover{width:100%;height:140px}
+}
+@media(max-width:480px){
+  .cards-grid{grid-template-columns:1fr}
+  .cards-eb-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div class="cur" id="cur"><div class="cur-dot"></div></div>
+<div class="cur-ring" id="curRing"></div>
+<div class="toasts" id="toasts"></div>
+
+<!-- ══ MODAL ══════════════════════════════ -->
+<div class="overlay" id="itemOverlay" onclick="handleOvClick(event)">
+  <div class="modal" id="itemModal">
+    <div id="modalMedia"></div>
+    <div class="modal-body">
+      <div class="m-hrow">
+        <div class="m-title" id="mTitle"></div>
+        <button class="close-x" onclick="closeModal()">✕</button>
+      </div>
+      <div class="m-meta" id="mMeta"></div>
+      <div class="m-desc" id="mDesc"></div>
+      <div id="mExtra"></div>
+      <div class="m-acts" id="mActs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOPBAR ══════════════════════════════ -->
+<header class="topbar">
+  <a href="zed-landing.html" class="logo">Z<span>E</span>D</a>
+  <div class="breadcrumb">ZED Library</div>
+  <div class="top-search">
+    <span style="color:var(--subtle)">🔍</span>
+    <input type="text" id="searchInput" placeholder="Rechercher une leçon, un ebook..." oninput="handleSearch(this.value)">
+  </div>
+  <div class="top-right">
+    <div class="prog-chip">📚 <span id="consultCount">0</span> consultés
+      <div class="prog-bar-mini"><div class="prog-bar-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+    <a href="zed-landing.html" class="top-icon">🏠</a>
+  </div>
+</header>
+
+<!-- ══ HERO ══════════════════════════════ -->
+<section class="hero">
+  <div>
+    <div class="hero-kicker">Micro Learning · ZED Library</div>
+    <h1 class="hero-title">Apprends.<br><em>Applique.</em><br>Évolue.</h1>
+    <p class="hero-desc">Vidéos courtes et ebooks de référence — toutes les ressources pour transformer tes connaissances en actions concrètes. 100% gratuit, 100% africain.</p>
+    <div class="hero-stats">
+      <div class="h-stat"><div class="h-stat-num" id="hStatVideos">14</div><div class="h-stat-lbl">Vidéos</div></div>
+      <div class="h-stat"><div class="h-stat-num" id="hStatEbooks">8</div><div class="h-stat-lbl">Ebooks</div></div>
+      <div class="h-stat"><div class="h-stat-num">6</div><div class="h-stat-lbl">Catégories</div></div>
+      <div class="h-stat"><div class="h-stat-num">100%</div><div class="h-stat-lbl">Gratuit</div></div>
+    </div>
+  </div>
+  <div class="hero-aside">
+    <div class="hero-edition">Vol. III — Mars 2026</div>
+    <span class="h-pill" style="color:var(--terra)">Marketing Digital</span>
+    <span class="h-pill" style="color:var(--forest)">Leadership</span>
+    <span class="h-pill" style="color:var(--indigo)">Développement</span>
+    <span class="h-pill" style="color:var(--gold)">Finance</span>
+  </div>
+</section>
+
+<!-- ══ FORMAT SWITCHER ══════════════════════════════ -->
+<div class="format-switcher" id="formatSwitcher">
+  <button class="fmt-tab active" id="tabVideos" onclick="switchFmt('videos',this)">
+    <span class="fmt-icon">▶</span>
+    Vidéos
+    <span class="fmt-badge" id="badgeVideos">14</span>
+  </button>
+  <button class="fmt-tab" id="tabEbooks" onclick="switchFmt('ebooks',this)">
+    <span class="fmt-icon">📖</span>
+    Ebooks &amp; Guides
+    <span class="fmt-badge" id="badgeEbooks">8</span>
+  </button>
+  <div class="fmt-indicator">
+    <span class="fmt-indicator-text" id="fmtIndicatorText">Toutes les vidéos disponibles</span>
+  </div>
+</div>
+
+<!-- ══ CAT NAV ══════════════════════════════ -->
+<nav class="cat-nav" id="catNav">
+  <button class="cat-btn active" onclick="filterCat(this,'all')" data-cat="all">
+    📚 Tout <span class="cat-n" id="cn-all"></span>
+  </button>
+  <button class="cat-btn" onclick="filterCat(this,'marketing')" data-cat="marketing">
+    📣 Marketing <span class="cat-n" style="background:var(--terra)" id="cn-marketing"></span>
+  </button>
+  <button class="cat-btn" onclick="filterCat(this,'finance')" data-cat="finance">
+    💰 Finance <span class="cat-n" style="background:var(--gold)" id="cn-finance"></span>
+  </button>
+  <button class="cat-btn" onclick="filterCat(this,'dev')" data-cat="dev">
+    💻 Dev &amp; Tech <span class="cat-n" style="background:var(--indigo)" id="cn-dev"></span>
+  </button>
+  <button class="cat-btn" onclick="filterCat(this,'leadership')" data-cat="leadership">
+    🎯 Leadership <span class="cat-n" style="background:var(--forest)" id="cn-leadership"></span>
+  </button>
+  <button class="cat-btn" onclick="filterCat(this,'design')" data-cat="design">
+    🎨 Design <span class="cat-n" style="background:var(--rose)" id="cn-design"></span>
+  </button>
+  <button class="cat-btn" onclick="filterCat(this,'ia')" data-cat="ia">
+    🤖 IA &amp; Outils <span class="cat-n" style="background:var(--indigo)" id="cn-ia"></span>
+  </button>
+</nav>
+
+<!-- ══ MAIN ══════════════════════════════ -->
+<div class="main-layout">
+  <main class="feed" id="feedMain"></main>
+
+  <aside class="sidebar">
+    <div class="sb-block">
+      <div class="sb-title">Parcours recommandés</div>
+      <div class="path-item" onclick="filterCat(document.querySelector('[data-cat=marketing]'),'marketing')">
+        <div class="p-icon" style="background:rgba(196,87,42,.1)">📣</div>
+        <div style="flex:1;min-width:0">
+          <div class="p-name">Marketing Digital</div>
+          <div class="p-row"><div class="p-track"><div class="p-fill" style="width:45%;background:var(--terra)"></div></div><span class="p-pct">45%</span></div>
+        </div>
+      </div>
+      <div class="path-item" onclick="filterCat(document.querySelector('[data-cat=dev]'),'dev')">
+        <div class="p-icon" style="background:rgba(61,53,128,.1)">💻</div>
+        <div style="flex:1;min-width:0">
+          <div class="p-name">Développement Web</div>
+          <div class="p-row"><div class="p-track"><div class="p-fill" style="width:20%;background:var(--indigo)"></div></div><span class="p-pct">20%</span></div>
+        </div>
+      </div>
+      <div class="path-item" onclick="filterCat(document.querySelector('[data-cat=finance]'),'finance')">
+        <div class="p-icon" style="background:rgba(184,137,42,.1)">💰</div>
+        <div style="flex:1;min-width:0">
+          <div class="p-name">Finance &amp; Investissement</div>
+          <div class="p-row"><div class="p-track"><div class="p-fill" style="width:10%;background:var(--gold)"></div></div><span class="p-pct">10%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="sb-block">
+      <div class="sb-title">Tendances cette semaine</div>
+      <div class="trend-item" onclick="openItem('v6')">
+        <div class="t-num">1</div>
+        <div><div class="t-title">Instagram Reels 2026</div><div class="t-meta">▶ Vidéo · Marketing · +2.4k</div></div>
+      </div>
+      <div class="trend-item" onclick="openItem('e1')">
+        <div class="t-num">2</div>
+        <div><div class="t-title">Guide du Freelance Africain</div><div class="t-meta">📖 Ebook · Marketing · +1.8k</div></div>
+      </div>
+      <div class="trend-item" onclick="openItem('v4')">
+        <div class="t-num">3</div>
+        <div><div class="t-title">ChatGPT pour entrepreneurs</div><div class="t-meta">▶ Vidéo · IA · +1.2k</div></div>
+      </div>
+      <div class="trend-item" onclick="openItem('e3')">
+        <div class="t-num">4</div>
+        <div><div class="t-title">Business Plan en 7 Jours</div><div class="t-meta">📖 Ebook · Leadership · +980</div></div>
+      </div>
+    </div>
+    <div class="sb-block">
+      <div class="sb-discuss">
+        <div class="sb-discuss-title"><span class="discuss-dot"></span> Communauté ZED</div>
+        <div class="sb-discuss-text">Chaque leçon a son cercle de discussion. Retrouve les échanges dans la Smart Community.</div>
+        <a href="zed-community.html" class="sb-discuss-btn">💬 Rejoindre la discussion</a>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<!-- ══════════════════════════════════
+     JAVASCRIPT
+══════════════════════════════════ -->
+<script>
+// ═══════════ DATA ═══════════
+const CAT_L={marketing:'Marketing Digital',finance:'Finance',dev:'Dev & Tech',leadership:'Leadership',design:'Design',ia:'IA & Outils'};
+const CAT_CLS={marketing:'ct-m',finance:'ct-f',dev:'ct-d',leadership:'ct-l',design:'ct-de',ia:'ct-ia'};
+const TAG_CLS={marketing:'tg-m',finance:'tg-f',dev:'tg-d',leadership:'tg-l',design:'tg-de',ia:'tg-ia'};
+const CAT_ICO={marketing:'📣',finance:'💰',dev:'💻',leadership:'🎯',design:'🎨',ia:'🤖'};
+// Community channel each category routes to
+const CAT_CHAN={marketing:'#marketing-digital',finance:'#finance-invest',dev:'#dev-tech',leadership:'#collab-projets',design:'#marketing-digital',ia:'#dev-tech'};
+const AV_S={
+  'av-a':'background:linear-gradient(135deg,#C4572A,#B8892A)',
+  'av-b':'background:linear-gradient(135deg,#3D3580,#B84A6E)',
+  'av-c':'background:linear-gradient(135deg,#2A5C45,#3D3580)',
+  'av-d':'background:linear-gradient(135deg,#B8892A,#C4572A)',
+  'av-e':'background:linear-gradient(135deg,#4A6080,#2A5C45)',
+  'av-f':'background:linear-gradient(135deg,#B84A6E,#B8892A)',
+};
+
+const VIDEOS={
+  v1:{id:'v1',fmt:'video',yt:'LXb3EKWsInQ',cat:'marketing',title:'Acquisition client : la méthode des 3 canaux',desc:"Découvre comment structurer tes canaux d'acquisition pour ne plus dépendre d'une seule source. Méthode testée par +200 entrepreneurs africains.",dur:'11:24',views:'9.4k',author:{name:'Amara Koné',role:'Expert Marketing',av:'av-a',col:'#EDE6D6'},feat:true,isNew:false},
+  v2:{id:'v2',fmt:'video',yt:'hVzMbhSxv04',cat:'marketing',title:'WhatsApp Business : 5 erreurs fatales à éviter',desc:"Le guide complet pour utiliser WhatsApp Business comme un pro. Ces erreurs coûtent des clients chaque jour.",dur:'8:47',views:'8.2k',author:{name:'Fatou Sarr',role:'Consultante CRM',av:'av-c',col:'#EDE6D6'},feat:false,isNew:true},
+  v3:{id:'v3',fmt:'video',yt:'aircAruvnKk',cat:'dev',title:'HTML & CSS : les fondamentaux en 15 min',desc:"Tout ce qu'il faut pour créer tes premières pages web — conçu pour les entrepreneurs sans background technique.",dur:'15:02',views:'7.1k',author:{name:'Jean Diallo',role:'Développeur Web',av:'av-b',col:'#fff'},feat:false,isNew:false},
+  v4:{id:'v4',fmt:'video',yt:'JTxsNm9IdYU',cat:'ia',title:'ChatGPT pour entrepreneurs africains',desc:"Comment utiliser ChatGPT pour automatiser tes tâches, rédiger tes contenus et gagner 3h par jour.",dur:'13:18',views:'6.7k',author:{name:'Marc Nkosi',role:'Expert IA',av:'av-d',col:'#fff'},feat:true,isNew:true},
+  v5:{id:'v5',fmt:'video',yt:'ysz5S6PUM-U',cat:'finance',title:"Lever des fonds en Afrique de l'Ouest",desc:"Les étapes clés pour convaincre des investisseurs locaux et internationaux. Témoignages de 3 entrepreneurs.",dur:'14:55',views:'5.1k',author:{name:'Kofi Asante',role:'Fondateur & CEO',av:'av-e',col:'#1A1510'},feat:true,isNew:false},
+  v6:{id:'v6',fmt:'video',yt:'8jPQjjsBbIc',cat:'marketing',title:'Instagram Reels : stratégie de croissance 2026',desc:"Comment passer de 0 à 10k abonnés en 90 jours avec une stratégie Reels basée sur les données.",dur:'9:33',views:'12.8k',author:{name:'Amara Koné',role:'Expert Marketing',av:'av-a',col:'#EDE6D6'},feat:false,isNew:true},
+  v7:{id:'v7',fmt:'video',yt:'rfscVS0vtbw',cat:'dev',title:'JavaScript pour débutants absolus',desc:"Les bases de JavaScript avec des exemples concrets du quotidien africain.",dur:'12:41',views:'4.3k',author:{name:'Jean Diallo',role:'Développeur Web',av:'av-b',col:'#fff'},feat:false,isNew:false},
+  v8:{id:'v8',fmt:'video',yt:'u71pHOyvBp0',cat:'dev',title:'Construire une landing page qui convertit',desc:"Anatomie d'une landing page à fort taux de conversion — copy, design, CTA placement.",dur:'10:16',views:'4.8k',author:{name:'Jean Diallo',role:'Développeur Web',av:'av-b',col:'#fff'},feat:false,isNew:false},
+  v9:{id:'v9',fmt:'video',yt:'ysz5S6PUM-U',cat:'leadership',title:'Les 7 lois du leadership africain authentique',desc:"Ubuntu, réciprocité, vision communautaire — un guide pratique du leadership ancré dans nos valeurs.",dur:'13:05',views:'3.9k',author:{name:'Kofi Asante',role:'Coach Leadership',av:'av-e',col:'#1A1510'},feat:true,isNew:true},
+  v10:{id:'v10',fmt:'video',yt:'8jPQjjsBbIc',cat:'marketing',title:'TikTok Business en Afrique : Guide 2026',desc:"Comment créer une présence TikTok professionnelle qui attire des clients en Afrique.",dur:'11:49',views:'5.6k',author:{name:'Fatou Sarr',role:'Social Media Expert',av:'av-c',col:'#EDE6D6'},feat:false,isNew:true},
+  v11:{id:'v11',fmt:'video',yt:'aircAruvnKk',cat:'dev',title:'CSS Grid en 20 minutes — Tout maîtriser',desc:"CSS Grid est l'outil le plus puissant pour créer des layouts modernes.",dur:'18:34',views:'6.1k',author:{name:'Jean Diallo',role:'Dev Frontend',av:'av-b',col:'#fff'},feat:false,isNew:true},
+  v12:{id:'v12',fmt:'video',yt:'JTxsNm9IdYU',cat:'finance',title:'Comptabilité simplifiée pour freelances',desc:"Les bases de la comptabilité expliquées pour les entrepreneurs et freelances africains.",dur:'9:58',views:'3.2k',author:{name:'Luc Bamba',role:'Expert Finance',av:'av-f',col:'#fff'},feat:false,isNew:false},
+  v13:{id:'v13',fmt:'video',yt:'hVzMbhSxv04',cat:'design',title:'Canva Pro : le master guide entrepreneur',desc:"Crée des visuels professionnels sans être designer. Les fonctionnalités cachées de Canva Pro.",dur:'12:22',views:'7.8k',author:{name:'Amara Koné',role:'Brand Designer',av:'av-a',col:'#EDE6D6'},feat:true,isNew:false},
+  v14:{id:'v14',fmt:'video',yt:'LXb3EKWsInQ',cat:'leadership',title:'Négociation : techniques des meilleurs deal-makers',desc:"Les tactiques de négociation utilisées par les meilleurs entrepreneurs africains.",dur:'14:07',views:'4.4k',author:{name:'Kofi Asante',role:'Business Coach',av:'av-e',col:'#1A1510'},feat:false,isNew:false},
+};
+
+const EBOOKS={
+  e1:{id:'e1',fmt:'ebook',cat:'marketing',title:'Le Guide du Freelance Africain',subtitle:'De la mission au revenu récurrent',author:'Amara Koné & Fatou Sarr',pages:94,reads:'1.8k',desc:"Un guide complet pour lancer et développer son activité freelance en Afrique de l'Ouest. Tarification, acquisition client, gestion de projets et fiscalité.",emoji:'📋',gradient:'linear-gradient(145deg,#C4572A 0%,#B8892A 100%)',feat:true,isNew:false,
+    chapters:['Définir son positionnement freelance','Trouver ses premiers clients','Fixer ses tarifs en Afrique','Gestion des projets clients','Facturation et fiscalité','Passer au revenu récurrent']},
+  e2:{id:'e2',fmt:'ebook',cat:'finance',title:'Investir avec 50 000 FCFA',subtitle:"Le guide de l'investisseur débutant africain",author:'Kofi Asante',pages:68,reads:'2.1k',desc:"Comment faire fructifier un petit capital en Afrique de l'Ouest. Actions, crypto, immobilier, mobile money — les options réelles et accessibles.",emoji:'💰',gradient:'linear-gradient(145deg,#2A5C45 0%,#B8892A 100%)',feat:false,isNew:true,
+    chapters:['Le mythe de l\'argent facile','Comprendre les marchés financiers','Mobile Money avancé','Actions africaines pour débutants','Cryptomonnaies stables (USDT)','Immobilier à petit budget']},
+  e3:{id:'e3',fmt:'ebook',cat:'leadership',title:'Business Plan en 7 Jours',subtitle:'Méthode agile pour entrepreneurs africains',author:'Marc Nkosi',pages:82,reads:'980',desc:"La méthode éprouvée pour construire un business plan solide en une semaine. Canvas, projections financières, pitch deck — avec des templates inclus.",emoji:'🚀',gradient:'linear-gradient(145deg,#3D3580 0%,#B84A6E 100%)',feat:false,isNew:true,
+    chapters:['Vision & Mission','Analyse de marché africain','Modèle économique canvas','Plan marketing & acquisition','Projections financières réalistes','Le pitch parfait pour investisseurs']},
+  e4:{id:'e4',fmt:'ebook',cat:'marketing',title:'WhatsApp Business Mastery',subtitle:'Le système qui vend pour toi',author:'Fatou Sarr',pages:56,reads:'3.2k',desc:"Le guide tactique ultime pour transformer WhatsApp Business en machine de vente automatisée. Messages types, broadcast, catalogue, paiements.",emoji:'📱',gradient:'linear-gradient(145deg,#C4572A 0%,#2A5C45 100%)',feat:false,isNew:false,
+    chapters:['Setup professionnel complet','Catalogue produits optimisé','Séquences de vente automatisées','Broadcast stratégique','Automatisation avec chatbot','Analytics et optimisation']},
+  e5:{id:'e5',fmt:'ebook',cat:'dev',title:'No-Code : Construis sans coder',subtitle:'Bubble, Webflow, Glide — le guide complet',author:'Jean Diallo',pages:110,reads:'1.4k',desc:"Crée des applications web et mobiles sans écrire une ligne de code. Les meilleurs outils no-code expliqués pour le marché africain.",emoji:'⚡',gradient:'linear-gradient(145deg,#3D3580 0%,#4A6080 100%)',feat:false,isNew:false,
+    chapters:['Pourquoi le No-Code en 2026','Bubble pour les apps web','Webflow pour les sites pro','Glide pour le mobile','Automatisation avec Zapier','Monétiser son application']},
+  e6:{id:'e6',fmt:'ebook',cat:'ia',title:'ChatGPT pour les Entrepreneurs',subtitle:'100 prompts qui font le travail à ta place',author:'Marc Nkosi',pages:74,reads:'4.1k',desc:"Les 100 prompts les plus efficaces pour automatiser ta communication, ton marketing, ta prospection et ta gestion d'entreprise.",emoji:'🤖',gradient:'linear-gradient(145deg,#3D3580 0%,#B84A6E 100%)',feat:true,isNew:true,
+    chapters:['Maîtriser l\'art du prompting','Marketing & création de contenu','Prospection & scripts de vente','Service client automatisé','Analyse stratégique','Productivité avancée']},
+  e7:{id:'e7',fmt:'ebook',cat:'leadership',title:'Leadership Ubuntu',subtitle:'Diriger à l\'africaine dans un monde global',author:'Kofi Asante',pages:128,reads:'2.6k',desc:"La philosophie Ubuntu appliquée au management moderne. Comment construire des équipes soudées, fidéliser les talents et créer une culture africaine forte.",emoji:'🌍',gradient:'linear-gradient(145deg,#2A5C45 0%,#1A1510 100%)',feat:false,isNew:false,
+    chapters:['Ubuntu — Je suis parce que nous sommes','Leadership horizontal et collaboratif','Gestion des conflits à l\'africaine','Culture d\'entreprise authentique','Fidéliser les talents locaux','Leadership à l\'international']},
+  e8:{id:'e8',fmt:'ebook',cat:'design',title:'Design pour Non-Designers',subtitle:'Canva, Figma & identité visuelle',author:'Amara Koné',pages:88,reads:'1.9k',desc:"Crée une identité visuelle professionnelle sans formation graphique. Logo, couleurs, typographie, templates — tout pour rayonner visuellement.",emoji:'🎨',gradient:'linear-gradient(145deg,#B84A6E 0%,#B8892A 100%)',feat:true,isNew:true,
+    chapters:['Les bases du design visuel','Choisir ses couleurs (psychologie)','Typographie pour non-graphistes','Logo & identité de marque','Maîtriser Canva comme un pro','Cohérence visuelle sur tous supports']},
+};
+
+const ALL={...VIDEOS,...EBOOKS};
+let fmt='videos', cat='all', saved=new Set(), consulted=new Set();
+
+// ── HELPERS ──
+function yt(id){return`https://img.youtube.com/vi/${id}/mqdefault.jpg`}
+function hq(id){return`https://img.youtube.com/vi/${id}/hqdefault.jpg`}
+function av(a,sz='26px'){
+  return`<div style="${AV_S[a.av]||''};width:${sz};height:${sz};border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.5rem;font-weight:800;color:${a.col||'#fff'};flex-shrink:0">
+    ${a.name.split(' ').map(w=>w[0]).join('')}
+  </div>`;
+}
+function ctTag(c,extra=''){
+  return`<span class="cat-tag ${CAT_CLS[c]||''} ${extra}">${CAT_ICO[c]||''} ${CAT_L[c]||c}</span>`;
+}
+function pool(){
+  const src=fmt==='videos'?Object.values(VIDEOS):Object.values(EBOOKS);
+  return cat==='all'?src:src.filter(x=>x.cat===cat);
+}
+function updateCounts(){
+  const src=fmt==='videos'?Object.values(VIDEOS):Object.values(EBOOKS);
+  document.getElementById('cn-all').textContent=src.length;
+  ['marketing','finance','dev','leadership','design','ia'].forEach(c=>{
+    const el=document.getElementById('cn-'+c);
+    if(el) el.textContent=src.filter(x=>x.cat===c).length;
+  });
+  document.getElementById('hStatVideos').textContent=Object.keys(VIDEOS).length;
+  document.getElementById('hStatEbooks').textContent=Object.keys(EBOOKS).length;
+  document.getElementById('badgeVideos').textContent=Object.keys(VIDEOS).length;
+  document.getElementById('badgeEbooks').textContent=Object.keys(EBOOKS).length;
+  const n=consulted.size,total=Object.keys(ALL).length;
+  document.getElementById('consultCount').textContent=n;
+  document.getElementById('progFill').style.width=Math.min(100,n/total*100)+'%';
+}
+function animate(){setTimeout(()=>document.querySelectorAll('.rv').forEach((el,i)=>setTimeout(()=>el.classList.add('in'),i*45)),30)}
+
+// ═══════════ VIDEO RENDERS ═══════════
+function renderVFeat(v){
+  return`<div class="card-feat rv" onclick="openItem('${v.id}')">
+    <div class="feat-img">
+      <img src="${hq(v.yt)}" alt="" loading="lazy" onerror="this.src='${yt(v.yt)}'">
+      <div class="pov"><div class="play-circle">▶</div></div>
+    </div>
+    <div class="feat-body">
+      <div>
+        ${ctTag(v.cat)}
+        <div class="feat-title">${v.title}</div>
+        <div class="feat-desc">${v.desc}</div>
+      </div>
+      <div class="card-meta">
+        <div style="display:flex;align-items:center;gap:.4rem;flex:1">
+          ${av(v.author,'26px')}
+          <div><div class="aut-name">${v.author.name}</div><div class="aut-role">${v.author.role}</div></div>
+        </div>
+        <span class="dur-lbl">⏱ ${v.dur}</span>
+        <button class="save-btn${saved.has(v.id)?' saved':''}" onclick="event.stopPropagation();toggleSave('${v.id}',this)">🔖</button>
+        <button class="watch-btn" onclick="event.stopPropagation();openItem('${v.id}')">▶ Regarder</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderVGrid(v){
+  return`<div class="card-g rv" onclick="openItem('${v.id}')">
+    <div class="g-img">
+      <img src="${yt(v.yt)}" alt="" loading="lazy" onerror="this.src='${hq(v.yt)}'">
+      <div class="gp"><div class="mini-play">▶</div></div>
+      <span class="g-dur">${v.dur}</span>
+      ${v.isNew?'<span class="g-new">Nouveau</span>':''}
+    </div>
+    <div class="g-body">
+      <div class="g-title">${v.title}</div>
+      <div class="g-desc">${v.desc.slice(0,74)}...</div>
+      <div class="g-foot">
+        <span class="g-views">👁 ${v.views}</span>
+        <span class="g-tag ${TAG_CLS[v.cat]||''}">${CAT_ICO[v.cat]||''} ${CAT_L[v.cat]||v.cat}</span>
+      </div>
+    </div>
+  </div>`;
+}
+function renderVList(v,n){
+  return`<div class="card-l rv" onclick="openItem('${v.id}')">
+    <div class="l-img">
+      <img src="${yt(v.yt)}" alt="" onerror="this.src='${hq(v.yt)}'">
+      <div class="lp"><div class="lp-icon">▶</div></div>
+    </div>
+    <div class="l-body">
+      <div class="l-title">${n?`<span style="font-family:'Fraunces',serif;font-size:.82rem;color:var(--subtle);margin-right:.3rem;font-weight:800">${n}.</span>`:''}${v.title}</div>
+      <div class="l-desc">${v.desc}</div>
+      <div class="l-foot">${av(v.author,'22px')}<span class="l-meta">${v.author.name} · ⏱ ${v.dur} · 👁 ${v.views}</span></div>
+    </div>
+  </div>`;
+}
+
+// ═══════════ EBOOK RENDERS ═══════════
+function renderEFeat(e){
+  return`<div class="eb-feat-wrap rv" onclick="openItem('${e.id}')">
+    <div class="eb-cover">
+      <div class="eb-cover-art" style="--eb-gradient:${e.gradient};background:${e.gradient}">${e.emoji}</div>
+      <div class="eb-cover-overlay"><div class="read-circle">📖</div></div>
+    </div>
+    <div class="eb-feat-body">
+      <div>
+        <div style="display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin-bottom:.8rem">
+          ${ctTag(e.cat)}
+          <span class="eb-free-tag">✓ Gratuit</span>
+          ${e.isNew?'<span style="font-family:\'DM Mono\',monospace;font-size:.48rem;letter-spacing:.12em;text-transform:uppercase;padding:.15rem .5rem;background:rgba(196,87,42,.08);border:1px solid rgba(196,87,42,.3);color:var(--terra)">Nouveau</span>':''}
+        </div>
+        <div class="eb-feat-title">${e.title}</div>
+        <div class="eb-feat-sub">${e.subtitle}</div>
+        <div class="eb-feat-desc">${e.desc}</div>
+      </div>
+      <div class="eb-feat-meta">
+        <div class="eb-author-line">Par ${e.author}</div>
+        <span class="eb-pages">📄 ${e.pages} pages · 📖 ${e.reads} lectures</span>
+        <button class="save-btn${saved.has(e.id)?' saved':''}" onclick="event.stopPropagation();toggleSave('${e.id}',this)">🔖</button>
+        <button class="read-btn" onclick="event.stopPropagation();openItem('${e.id}')">📖 Lire</button>
+      </div>
+    </div>
+  </div>`;
+}
+function renderEGrid(e){
+  const catCol=e.cat==='marketing'?'var(--terra)':e.cat==='finance'?'var(--gold)':e.cat==='dev'?'var(--indigo)':e.cat==='leadership'?'var(--forest)':e.cat==='design'?'var(--rose)':'var(--indigo)';
+  return`<div class="card-eb rv" onclick="openItem('${e.id}')">
+    <div class="eb-thumb" style="background:${e.gradient}">
+      ${e.emoji}
+      ${e.isNew?'<div class="eb-ribbon new">Nouveau</div>':'<div class="eb-ribbon free">Gratuit</div>'}
+    </div>
+    <div class="eb-body">
+      <div class="eb-cat-lbl" style="color:${catCol}">${CAT_ICO[e.cat]||''} ${CAT_L[e.cat]||e.cat}</div>
+      <div class="eb-title">${e.title}</div>
+      <div class="eb-author">Par ${e.author}</div>
+      <div class="eb-desc">${e.desc.slice(0,78)}...</div>
+      <div class="eb-foot">
+        <span class="eb-pages-lbl">📄 ${e.pages}p · ${e.reads}</span>
+        <button class="eb-cta">Lire →</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ═══════════ POPULATE ═══════════
+function populate(){
+  const p=pool();
+  const feed=document.getElementById('feedMain');
+  if(fmt==='videos') populateVideos(p,feed);
+  else populateEbooks(p,feed);
+  updateCounts();
+}
+
+function populateVideos(p,feed){
+  const featV=p.find(v=>v.feat)||p[0];
+  const newVs=p.filter(v=>v.isNew&&v.id!==featV.id).slice(0,3);
+  const popVs=[...p].filter(v=>v.id!==featV.id).sort((a,b)=>parseFloat(b.views)-parseFloat(a.views)).slice(0,4);
+  const rest=p.filter(v=>v.id!==featV.id&&!popVs.find(x=>x.id===v.id)).slice(0,3);
+  let html=`<div><div class="sec-head"><div class="sec-title">À la <span class="ac">une</span></div></div>${renderVFeat(featV)}</div>`;
+  if(newVs.length){
+    html+=`<div><div class="divider"><div class="div-line"></div><span class="div-orn">✦</span> Nouveautés <span class="div-orn">✦</span><div class="div-line"></div></div>
+    <div class="sec-head"><div class="sec-title">Vient de <span class="ac">paraître</span></div></div>
+    <div class="cards-grid">${newVs.map(renderVGrid).join('')}</div></div>`;
+  }
+  html+=`<div><div class="sec-head"><div class="sec-title">Les plus <span class="ac">populaires</span></div><button class="see-all">Voir tout →</button></div><div class="cards-list">${popVs.map((v,i)=>renderVList(v,i+1)).join('')}</div></div>`;
+  if(rest.length){
+    html+=`<div><div class="divider"><div class="div-line"></div><span class="div-orn">✦</span> Explorer <span class="div-orn">✦</span><div class="div-line"></div></div>
+    <div class="sec-head"><div class="sec-title">${cat==='all'?'La sélection':'Plus de <span class="ac">'+CAT_L[cat]+'</span>'}</div></div>
+    <div class="cards-grid">${rest.map(renderVGrid).join('')}</div></div>`;
+  }
+  feed.innerHTML=html; animate();
+}
+
+function populateEbooks(p,feed){
+  if(!p.length){feed.innerHTML=`<div style="text-align:center;padding:4rem;color:var(--muted)"><div style="font-size:2.5rem;margin-bottom:.8rem">📭</div><div>Aucun ebook dans cette catégorie pour l'instant.</div></div>`;return;}
+  const featE=p.find(e=>e.feat)||p[0];
+  const newEs=p.filter(e=>e.isNew&&e.id!==featE.id);
+  const othersE=p.filter(e=>!e.isNew&&e.id!==featE.id);
+  let html=`<div><div class="sec-head"><div class="sec-title">Ebook <span class="ac">en vedette</span></div></div>${renderEFeat(featE)}</div>`;
+  if(newEs.length){
+    html+=`<div><div class="divider"><div class="div-line"></div><span class="div-orn">✦</span> Nouveaux ebooks <span class="div-orn">✦</span><div class="div-line"></div></div>
+    <div class="cards-eb-grid">${newEs.map(renderEGrid).join('')}</div></div>`;
+  }
+  if(othersE.length){
+    html+=`<div><div class="sec-head"><div class="sec-title">Toute la <span class="ac">bibliothèque</span></div><button class="see-all">Voir tout →</button></div>
+    <div class="cards-eb-grid">${othersE.map(renderEGrid).join('')}</div></div>`;
+  }
+  feed.innerHTML=html; animate();
+}
+
+// ═══════════ SWITCH FORMAT ═══════════
+function switchFmt(f,btn){
+  fmt=f;
+  document.querySelectorAll('.fmt-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('fmtIndicatorText').textContent=f==='videos'?`${Object.keys(VIDEOS).length} vidéos disponibles`:`${Object.keys(EBOOKS).length} ebooks gratuits`;
+  populate();
+}
+
+// ═══════════ FILTER CAT ═══════════
+function filterCat(el,c){
+  cat=c;
+  document.querySelectorAll('.cat-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  populate();
+  window.scrollTo({top:document.querySelector('.cat-nav').offsetTop-60,behavior:'smooth'});
+}
+
+// ═══════════ OPEN ITEM / MODAL ═══════════
+let currId=null;
+function openItem(id){
+  const item=ALL[id]; if(!item)return;
+  currId=id;
+  const ch=CAT_CHAN[item.cat]||'#général';
+
+  if(item.fmt==='video'){
+    // ── Video modal ──
+    document.getElementById('modalMedia').innerHTML=`
+      <div class="player-wrap">
+        <img src="${hq(item.yt)}" class="player-bg" alt="">
+        <div class="player-cover">
+          <div class="big-play" onclick="loadYT('${item.yt}')">▶</div>
+          <div class="play-hint">CLIQUER POUR LANCER</div>
+        </div>
+      </div>`;
+    document.getElementById('mTitle').textContent=item.title;
+    document.getElementById('mMeta').innerHTML=`
+      ${ctTag(item.cat,'style="margin:0"')}
+      ${av(item.author,'24px')}
+      <div><div class="aut-name">${item.author.name}</div><div class="aut-role">${item.author.role}</div></div>
+      <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:.54rem;color:var(--muted)">⏱ ${item.dur} · 👁 ${item.views}</span>`;
+    document.getElementById('mDesc').textContent=item.desc;
+    document.getElementById('mExtra').innerHTML='';
+    document.getElementById('mActs').innerHTML=`
+      <button class="m-btn prim" onclick="loadYT('${item.yt}')">▶ Lancer la vidéo</button>
+      <a class="m-btn" href="https://www.youtube.com/watch?v=${item.yt}" target="_blank" rel="noopener">↗ YouTube</a>
+      <button class="m-btn${saved.has(id)?' on':''}" id="mSave" onclick="toggleSave('${id}',null,true)">🔖 ${saved.has(id)?'Sauvegardé':'Sauvegarder'}</button>
+      <a class="m-btn discuss-link" href="zed-community.html" onclick="sessionStorage.setItem('zed-channel','${ch}')">
+        <span class="discuss-dot"></span>Discuter de cette leçon → ${ch}
+      </a>`;
+  } else {
+    // ── Ebook modal ──
+    const catCol=item.cat==='marketing'?'var(--terra)':item.cat==='finance'?'var(--gold)':item.cat==='dev'?'var(--indigo)':item.cat==='leadership'?'var(--forest)':item.cat==='design'?'var(--rose)':'var(--indigo)';
+    document.getElementById('modalMedia').innerHTML=`
+      <div class="eb-reader-pane">
+        <div class="eb-reader-cover" style="background:${item.gradient}">${item.emoji}</div>
+        <div class="eb-reader-info">
+          <div>
+            <div class="eb-reader-cat" style="color:${catCol}">${CAT_ICO[item.cat]||''} ${CAT_L[item.cat]||item.cat}</div>
+            <div class="eb-reader-title">${item.title}</div>
+            <div class="eb-reader-sub">${item.subtitle}</div>
+            <div class="eb-reader-by">Par ${item.author}</div>
+          </div>
+          <div class="eb-reader-actions">
+            <button class="eb-dl-btn" onclick="showToast('📖','Lecture','Ce PDF s\'ouvrirait dans un lecteur dédié')">📖 Lire maintenant</button>
+            <span class="eb-pages-stat">📄 ${item.pages} pages · 📖 ${item.reads} lectures</span>
+          </div>
+        </div>
+      </div>`;
+    document.getElementById('mTitle').textContent=item.title+' — '+item.subtitle;
+    document.getElementById('mMeta').innerHTML=`
+      ${ctTag(item.cat,'style="margin:0"')}
+      <span style="font-family:'DM Mono',monospace;font-size:.54rem;color:var(--muted)">Par ${item.author}</span>
+      <span style="margin-left:auto;font-family:'DM Mono',monospace;font-size:.52rem;color:var(--muted)">${item.pages} pages · ${item.reads} lus</span>`;
+    document.getElementById('mDesc').textContent=item.desc;
+    // Chapter list
+    document.getElementById('mExtra').innerHTML=`
+      <div class="chapters-preview">
+        <div class="chapters-header">📋 Sommaire — ${item.chapters.length} chapitres</div>
+        ${item.chapters.map((ch,i)=>`<div class="chapter-row"><span class="ch-n">${String(i+1).padStart(2,'0')}</span>${ch}</div>`).join('')}
+      </div>`;
+    document.getElementById('mActs').innerHTML=`
+      <button class="m-btn prim" onclick="showToast('📖','Lecture','PDF intégré')">📖 Lire maintenant</button>
+      <button class="m-btn" onclick="showToast('⬇️','Téléchargement','PDF téléchargé dans tes fichiers')">⬇️ Télécharger PDF</button>
+      <button class="m-btn${saved.has(id)?' on':''}" id="mSave" onclick="toggleSave('${id}',null,true)">🔖 ${saved.has(id)?'Sauvegardé':'Sauvegarder'}</button>
+      <a class="m-btn discuss-link" href="zed-community.html" onclick="sessionStorage.setItem('zed-channel','${ch}')">
+        <span class="discuss-dot"></span>Discuter de cet ebook → ${ch}
+      </a>`;
+  }
+  document.getElementById('itemOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  // Track consult
+  if(!consulted.has(id)){consulted.add(id);updateCounts();}
+}
+
+function loadYT(ytId){
+  document.getElementById('modalMedia').innerHTML=`
+    <div class="player-wrap">
+      <iframe src="https://www.youtube-nocookie.com/embed/${ytId}?autoplay=1&rel=0&modestbranding=1" allowfullscreen allow="autoplay;encrypted-media"></iframe>
+    </div>`;
+}
+function closeModal(){
+  document.getElementById('itemOverlay').classList.remove('open');
+  document.getElementById('modalMedia').innerHTML='';
+  document.body.style.overflow='';currId=null;
+}
+function handleOvClick(e){if(e.target===document.getElementById('itemOverlay'))closeModal()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape')closeModal()});
+
+// ═══════════ SAVE ═══════════
+function toggleSave(id,btn,fromModal=false){
+  if(saved.has(id)){
+    saved.delete(id);showToast('🔖','Retiré des favoris','');
+    if(fromModal){const b=document.getElementById('mSave');if(b){b.textContent='🔖 Sauvegarder';b.classList.remove('on')}}
+    if(btn)btn.classList.remove('saved');
+  } else {
+    saved.add(id);showToast('🔖','Sauvegardé !','');
+    if(fromModal){const b=document.getElementById('mSave');if(b){b.textContent='🔖 Sauvegardé';b.classList.add('on')}}
+    if(btn)btn.classList.add('saved');
+  }
+}
+
+// ═══════════ SEARCH ═══════════
+let st;
+function handleSearch(q){
+  clearTimeout(st);
+  if(!q.trim()){populate();return;}
+  st=setTimeout(()=>{
+    const src=fmt==='videos'?Object.values(VIDEOS):Object.values(EBOOKS);
+    const r=src.filter(x=>(x.title+x.desc+(CAT_L[x.cat]||'')+(x.author?.name||x.author||'')).toLowerCase().includes(q.toLowerCase()));
+    const feed=document.getElementById('feedMain');
+    if(!r.length){
+      feed.innerHTML=`<div style="text-align:center;padding:4rem;color:var(--muted)"><div style="font-size:2rem;margin-bottom:.8rem">🔍</div><div>Aucun résultat pour "<strong style="color:var(--ink)">${q}</strong>"</div></div>`;
+      return;
+    }
+    showToast('🔍',r.length+' résultat(s)','');
+    if(fmt==='videos'){
+      feed.innerHTML=`<div class="sec-head"><div class="sec-title">Résultats pour <span class="ac">"${q}"</span></div></div><div class="cards-list">${r.map(v=>renderVList(v)).join('')}</div>`;
+    } else {
+      feed.innerHTML=`<div class="sec-head"><div class="sec-title">Résultats pour <span class="ac">"${q}"</span></div></div><div class="cards-eb-grid">${r.map(renderEGrid).join('')}</div>`;
+    }
+    animate();
+  },280);
+}
+document.getElementById('searchInput').addEventListener('input',function(){if(!this.value)populate();});
+
+// ═══════════ TOAST ═══════════
+function showToast(icon,title,text,dur=3000){
+  const w=document.getElementById('toasts');
+  const t=document.createElement('div');t.className='toast';
+  t.innerHTML=`<span>${icon}</span><div><strong>${title}</strong>${text?' — '+text:''}</div>`;
+  w.appendChild(t);
+  setTimeout(()=>{t.style.transition='.3s';t.style.opacity='0';t.style.transform='translateX(110%)';setTimeout(()=>t.remove(),300)},dur);
+}
+
+// ═══════════ CURSOR ═══════════
+const cEl=document.getElementById('cur'),rEl=document.getElementById('curRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY});
+(function loop(){cEl.style.left=mx+'px';cEl.style.top=my+'px';rx+=(mx-rx)*.1;ry+=(my-ry)*.1;rEl.style.left=rx+'px';rEl.style.top=ry+'px';requestAnimationFrame(loop)})();
+document.querySelectorAll('a,button,.card-feat,.card-g,.card-l,.eb-feat-wrap,.card-eb,.cat-btn,.fmt-tab,.path-item,.trend-item').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{rEl.style.width='50px';rEl.style.height='50px';rEl.style.borderColor='rgba(196,87,42,.5)'});
+  el.addEventListener('mouseleave',()=>{rEl.style.width='36px';rEl.style.height='36px';rEl.style.borderColor='rgba(196,87,42,.35)'});
+});
+
+// ═══════════ INIT ═══════════
+populate();
+setTimeout(()=>showToast('📚','Bienvenue dans la ZED Library','Vidéos & Ebooks · 100% gratuit 🎓'),700);
+</script>
+</body>
+</html>

@@ -1,0 +1,1517 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZED — Scroll plus intelligent</title>
+<meta name="description" content="ZED transforme ton temps d'écran en capital réel. Apprends en 60 secondes, connecte-toi à une communauté qui parle ton langage, et relève des défis quotidiens.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://zed.app/">
+<meta property="og:title" content="ZED — Scroll plus intelligent">
+<meta property="og:description" content="ZED transforme ton temps d'écran en capital réel. Micro-Learning, Smart Community, La Place Publique — une seule plateforme pour les créateurs africains.">
+<meta property="og:image" content="https://zed.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="ZED">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="ZED — Scroll plus intelligent">
+<meta name="twitter:description" content="ZED transforme ton temps d'écran en capital réel. Micro-Learning, Smart Community, La Place Publique — une seule plateforme pour les créateurs africains.">
+<meta name="twitter:image" content="https://zed.app/og-image.png">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>Z</text></svg>">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;900&family=Space+Mono:wght@400;700&family=Syne:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+  :root {
+    --black: #080808;
+    --gold: #E8A020;
+    --orange: #FF5C1A;
+    --cream: #F0E8D8;
+    --dim: #1A1A1A;
+    --muted: #555;
+    --text: #C8BFA8;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--black);
+    color: var(--cream);
+    font-family: 'Syne', sans-serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* Custom cursor */
+  .cursor {
+    position: fixed;
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transition: transform 0.1s ease, opacity 0.2s;
+    transform: translate(-50%, -50%);
+  }
+  .cursor-ring {
+    position: fixed;
+    width: 36px; height: 36px;
+    border: 1px solid rgba(232,160,32,0.4);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transition: transform 0.2s ease, width 0.2s, height 0.2s;
+    transform: translate(-50%, -50%);
+  }
+
+  /* NAV */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 1.5rem 4rem;
+    border-bottom: 1px solid rgba(232,160,32,0.1);
+    backdrop-filter: blur(20px);
+    background: rgba(8,8,8,0.7);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    color: var(--gold);
+    letter-spacing: -1px;
+  }
+  .logo span { color: var(--orange); }
+  nav ul { list-style: none; display: flex; gap: 2.5rem; }
+  nav ul li a {
+    color: var(--text);
+    text-decoration: none;
+    font-size: 0.8rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    transition: color 0.3s;
+    font-family: 'Space Mono', monospace;
+  }
+  nav ul li a:hover { color: var(--gold); }
+  .nav-cta {
+    background: var(--gold);
+    color: var(--black) !important;
+    padding: 0.6rem 1.5rem;
+    font-weight: 700 !important;
+    transition: background 0.3s !important;
+  }
+  .nav-cta:hover { background: var(--orange) !important; color: var(--cream) !important; }
+
+  /* HERO */
+  .hero {
+    min-height: 100vh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding: 8rem 4rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Animated background grid */
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(232,160,32,0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,160,32,0.04) 1px, transparent 1px);
+    background-size: 80px 80px;
+    animation: gridMove 20s linear infinite;
+  }
+  @keyframes gridMove {
+    0% { transform: translateY(0); }
+    100% { transform: translateY(80px); }
+  }
+
+  /* Glowing orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    animation: float 8s ease-in-out infinite;
+    pointer-events: none;
+  }
+  .orb-1 { width: 500px; height: 500px; background: rgba(232,160,32,0.12); top: -100px; right: -100px; }
+  .orb-2 { width: 350px; height: 350px; background: rgba(255,92,26,0.08); bottom: 0; left: 200px; animation-delay: -4s; }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-30px) scale(1.05); }
+  }
+
+  .hero-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.2s forwards;
+    position: relative;
+  }
+  .hero-tag::before {
+    content: '';
+    display: inline-block;
+    width: 30px; height: 1px;
+    background: var(--gold);
+    margin-right: 1rem;
+    vertical-align: middle;
+  }
+
+  .hero h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(4rem, 10vw, 9rem);
+    font-weight: 900;
+    line-height: 0.9;
+    letter-spacing: -3px;
+    margin-bottom: 2rem;
+    position: relative;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.4s forwards;
+  }
+  .hero h1 .line-gold { color: var(--gold); }
+  .hero h1 .line-outline {
+    -webkit-text-stroke: 2px var(--cream);
+    color: transparent;
+  }
+
+  .hero-sub {
+    max-width: 520px;
+    color: var(--text);
+    font-size: 1.1rem;
+    line-height: 1.7;
+    margin-bottom: 3rem;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.6s forwards;
+  }
+
+  .hero-actions {
+    display: flex; gap: 1.5rem; align-items: center;
+    opacity: 0;
+    animation: fadeUp 0.8s ease 0.8s forwards;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: var(--black);
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.9rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 1.1rem 2.5rem;
+    border: none;
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: transform 0.3s, box-shadow 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: rgba(255,255,255,0.15);
+    transform: translateX(-100%);
+    transition: transform 0.3s;
+  }
+  .btn-primary:hover::after { transform: translateX(0); }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 20px 40px rgba(232,160,32,0.3); }
+
+  .btn-ghost {
+    color: var(--cream);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-decoration: none;
+    border-bottom: 1px solid rgba(200,191,168,0.3);
+    padding-bottom: 2px;
+    transition: border-color 0.3s, color 0.3s;
+  }
+  .btn-ghost:hover { color: var(--gold); border-color: var(--gold); }
+
+  .hero-stats {
+    display: flex; gap: 3rem;
+    margin-top: 5rem;
+    padding-top: 3rem;
+    border-top: 1px solid rgba(232,160,32,0.1);
+    opacity: 0;
+    animation: fadeUp 0.8s ease 1s forwards;
+    position: relative;
+  }
+  .stat-item { display: flex; flex-direction: column; gap: 0.3rem; }
+  .stat-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* FEATURES */
+  .section {
+    padding: 8rem 4rem;
+    position: relative;
+  }
+  .section-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    color: var(--gold);
+    text-transform: uppercase;
+    margin-bottom: 1rem;
+  }
+  .section-label::before {
+    content: '//';
+    margin-right: 0.7rem;
+    opacity: 0.5;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 5vw, 4.5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    margin-bottom: 5rem;
+    max-width: 700px;
+  }
+
+  /* Features grid */
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border: 1px solid rgba(232,160,32,0.1);
+  }
+  .feature-card {
+    padding: 3rem;
+    border-right: 1px solid rgba(232,160,32,0.1);
+    border-bottom: 1px solid rgba(232,160,32,0.1);
+    position: relative;
+    overflow: hidden;
+    transition: background 0.4s;
+  }
+  .feature-card:nth-child(3n) { border-right: none; }
+  .feature-card:nth-last-child(-n+3) { border-bottom: none; }
+  .feature-card:nth-child(n) { border-bottom: none; }
+  .feature-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, rgba(232,160,32,0.05), transparent);
+    opacity: 0;
+    transition: opacity 0.4s;
+  }
+  .feature-card:hover::before { opacity: 1; }
+  .feature-card:hover { background: rgba(232,160,32,0.03); }
+
+  .feature-num {
+    font-family: 'Playfair Display', serif;
+    font-size: 5rem;
+    font-weight: 900;
+    color: rgba(232,160,32,0.08);
+    line-height: 1;
+    margin-bottom: 1.5rem;
+    display: block;
+  }
+  .feature-icon {
+    width: 48px; height: 48px;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    display: flex; align-items: center; justify-content: center;
+    margin-bottom: 1.5rem;
+    font-size: 1.3rem;
+  }
+  .feature-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    margin-bottom: 1rem;
+    color: var(--cream);
+  }
+  .feature-card p {
+    color: var(--text);
+    font-size: 0.9rem;
+    line-height: 1.7;
+  }
+  .feature-tag {
+    display: inline-block;
+    margin-top: 1.5rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    border: 1px solid rgba(232,160,32,0.3);
+    padding: 0.3rem 0.8rem;
+  }
+
+  /* BIG QUOTE */
+  .quote-section {
+    padding: 6rem 4rem;
+    background: var(--dim);
+    border-top: 1px solid rgba(232,160,32,0.1);
+    border-bottom: 1px solid rgba(232,160,32,0.1);
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .quote-section::before {
+    content: '"';
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: 30rem;
+    color: rgba(232,160,32,0.03);
+    top: -5rem; left: 50%;
+    transform: translateX(-50%);
+    line-height: 1;
+    pointer-events: none;
+  }
+  .quote-section blockquote {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(1.8rem, 4vw, 3rem);
+    font-weight: 400;
+    font-style: italic;
+    color: var(--cream);
+    max-width: 900px;
+    margin: 0 auto 2rem;
+    line-height: 1.3;
+    position: relative;
+  }
+  .quote-section blockquote em { color: var(--gold); font-style: normal; }
+  .quote-author {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* HOW IT WORKS */
+  .steps {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+  }
+  .step-visual {
+    background: var(--dim);
+    border: 1px solid rgba(232,160,32,0.1);
+    padding: 4rem;
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    overflow: hidden;
+  }
+  /* Phone mockup */
+  .phone-mock {
+    width: 200px;
+    height: 380px;
+    border: 2px solid rgba(232,160,32,0.3);
+    border-radius: 24px;
+    background: var(--black);
+    padding: 1rem;
+    position: relative;
+    box-shadow: 0 0 60px rgba(232,160,32,0.1), inset 0 0 30px rgba(232,160,32,0.03);
+  }
+  .phone-mock::before {
+    content: '';
+    width: 60px; height: 5px;
+    background: rgba(232,160,32,0.3);
+    border-radius: 10px;
+    position: absolute;
+    top: 12px; left: 50%;
+    transform: translateX(-50%);
+  }
+  .phone-screen {
+    margin-top: 1.5rem;
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .phone-card {
+    background: var(--dim);
+    border: 1px solid rgba(232,160,32,0.1);
+    border-radius: 8px;
+    padding: 0.6rem;
+    animation: slideCard 3s ease-in-out infinite;
+  }
+  .phone-card:nth-child(2) { animation-delay: 0.5s; }
+  .phone-card:nth-child(3) { animation-delay: 1s; }
+  @keyframes slideCard {
+    0%, 100% { transform: translateX(0); opacity: 1; }
+    45% { transform: translateX(0); opacity: 1; }
+    50% { transform: translateX(-10px); opacity: 0.7; }
+    55% { transform: translateX(0); opacity: 1; }
+  }
+  .phone-card-bar { height: 5px; background: rgba(232,160,32,0.2); border-radius: 3px; margin-bottom: 0.4rem; }
+  .phone-card-bar.gold { background: var(--gold); width: 60%; }
+  .phone-card-bar.short { width: 40%; }
+  .phone-card-dot {
+    width: 20px; height: 20px;
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    border-radius: 50%;
+    display: inline-block;
+    margin-bottom: 0.4rem;
+  }
+
+  .steps-list { padding: 4rem; }
+  .step-item {
+    display: flex; gap: 2rem;
+    padding: 2rem 0;
+    border-bottom: 1px solid rgba(232,160,32,0.08);
+  }
+  .step-item:last-child { border-bottom: none; }
+  .step-n {
+    font-family: 'Playfair Display', serif;
+    font-size: 3rem;
+    font-weight: 900;
+    color: rgba(232,160,32,0.2);
+    line-height: 1;
+    min-width: 60px;
+    flex-shrink: 0;
+  }
+  .step-content h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+  }
+  .step-content p { color: var(--text); font-size: 0.9rem; line-height: 1.6; }
+  .step-content em { color: var(--gold); font-style: normal; font-weight: 700; }
+
+  /* EMAIL CAPTURE */
+  .cta-section {
+    padding: 8rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: 'ZED';
+    position: absolute;
+    font-family: 'Playfair Display', serif;
+    font-size: 25rem;
+    font-weight: 900;
+    color: rgba(232,160,32,0.03);
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+    white-space: nowrap;
+  }
+  .cta-section h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.5rem, 6vw, 5rem);
+    font-weight: 900;
+    letter-spacing: -2px;
+    margin-bottom: 1.5rem;
+    line-height: 1;
+    position: relative;
+  }
+  .cta-section h2 span { color: var(--gold); }
+  .cta-section p { color: var(--text); margin-bottom: 3rem; font-size: 1.1rem; position: relative; }
+
+  .email-form {
+    display: flex;
+    max-width: 500px;
+    margin: 0 auto;
+    border: 1px solid rgba(232,160,32,0.3);
+    position: relative;
+  }
+  .email-form input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 1.2rem 1.5rem;
+    color: var(--cream);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+  }
+  .email-form input::placeholder { color: var(--muted); }
+  .email-form button {
+    background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: var(--black);
+    border: none;
+    padding: 1.2rem 2rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 0.8rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: opacity 0.3s;
+    white-space: nowrap;
+  }
+  .email-form button:hover { opacity: 0.85; }
+  .form-note {
+    margin-top: 1rem;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    position: relative;
+  }
+
+
+  .feature-promise {
+    color: rgba(232,160,32,0.7);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin-top: 0.8rem;
+    font-style: italic;
+  }
+  .feature-card:nth-child(n) { border-bottom: none; }
+
+  /* EXTRAS GRID */
+  .extras-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .extra-card {
+    background: rgba(26,26,26,0.6);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem;
+    display: flex; flex-direction: column; gap: 1rem;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .extra-card:hover { border-color: rgba(232,160,32,0.2); background: rgba(232,160,32,0.03); }
+  .extra-icon { font-size: 1.6rem; opacity: 0.85; }
+  .extra-body h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem; font-weight: 800;
+    color: var(--cream); margin-bottom: 0.5rem;
+  }
+  .extra-body p { color: var(--muted); font-size: 0.85rem; line-height: 1.6; }
+  .extra-pill {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 0.25rem 0.7rem; border-radius: 100px;
+    align-self: flex-start;
+  }
+
+
+  /* LIGHT MODE */
+  body.light {
+    --black: #F7F3EE; --dim: #EDE8E0; --cream: #1A1410; --text: #4A3F35; --muted: #888;
+  }
+  body.light nav { background: rgba(247,243,238,0.85); border-color: rgba(232,160,32,0.15); }
+  body.light .feature-card { border-color: rgba(0,0,0,0.08); }
+  body.light .feature-card:hover { background: rgba(232,160,32,0.05); }
+  body.light .extra-card { background: rgba(0,0,0,0.03); border-color: rgba(0,0,0,0.07); }
+  body.light .extra-card:hover { background: rgba(232,160,32,0.06); }
+  body.light .features-grid { border-color: rgba(0,0,0,0.08); }
+  body.light .quote-section { background: #EDE8E0; }
+  body.light .phone-mock { background: #fff; }
+  body.light .phone-card { background: #F0EBE3; border-color: rgba(0,0,0,0.08); }
+  body.light .step-item { border-color: rgba(0,0,0,0.07); }
+  body.light footer { border-color: rgba(0,0,0,0.08); }
+  body.light .hero h1 .line-outline { -webkit-text-stroke: 2px #1A1410; }
+  body.light .waitlist-box { background: #fff; border-color: rgba(232,160,32,0.25); }
+  body.light .waitlist-input { background: #F7F3EE; border-color: rgba(0,0,0,0.1); color: #1A1410; }
+  body.light .waitlist-input::placeholder { color: #aaa; }
+  body.light .flag-btn { background: rgba(0,0,0,0.04); border-color: rgba(0,0,0,0.1); color: #1A1410; }
+  body.light .country-dropdown { background: #fff; border-color: rgba(232,160,32,0.2); }
+  body.light .country-search { background: #f5f5f5; color: #1A1410; }
+  body.light .country-option { color: #4A3F35; }
+  body.light .country-option:hover { background: rgba(232,160,32,0.08); color: #1A1410; }
+  body.light .hero::before {
+    background-image: linear-gradient(rgba(232,160,32,0.07) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(232,160,32,0.07) 1px, transparent 1px);
+  }
+
+  /* THEME TOGGLE */
+  .theme-toggle {
+    background: none; border: 1px solid rgba(232,160,32,0.3);
+    width: 38px; height: 38px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    cursor: none; font-size: 1rem;
+    transition: background 0.3s, border-color 0.3s; flex-shrink: 0;
+  }
+  .theme-toggle:hover { background: rgba(232,160,32,0.1); border-color: var(--gold); }
+
+  /* WAITLIST BOX */
+  .waitlist-box {
+    max-width: 460px; margin: 0 auto;
+    background: rgba(26,26,26,0.85);
+    border: 1px solid rgba(232,160,32,0.2);
+    padding: 2.5rem; backdrop-filter: blur(10px);
+  }
+  .waitlist-fields { display: flex; flex-direction: column; gap: 1rem; margin-bottom: 1.5rem; }
+  .input-group { position: relative; display: flex; align-items: center; }
+  .input-icon {
+    position: absolute; left: 1rem; color: var(--gold);
+    font-size: 0.85rem; pointer-events: none; opacity: 0.6;
+  }
+  .waitlist-input {
+    width: 100%; background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(232,160,32,0.12);
+    padding: 1rem 1rem 1rem 2.8rem;
+    color: var(--cream); font-family: 'Syne', sans-serif; font-size: 0.9rem;
+    outline: none; transition: border-color 0.3s, background 0.3s;
+  }
+  .waitlist-input:focus { border-color: rgba(232,160,32,0.45); background: rgba(232,160,32,0.03); }
+  .waitlist-input::placeholder { color: var(--muted); }
+  .optional-label {
+    position: absolute; right: 0.8rem;
+    font-family: 'Space Mono', monospace; font-size: 0.5rem;
+    letter-spacing: 0.12em; color: var(--muted); text-transform: uppercase; pointer-events: none;
+  }
+  .waitlist-btn {
+    width: 100%; background: linear-gradient(135deg, var(--gold), var(--orange));
+    color: var(--black); border: none; padding: 1.2rem;
+    font-family: 'Syne', sans-serif; font-weight: 800; font-size: 0.9rem;
+    letter-spacing: 0.08em; text-transform: uppercase; cursor: none;
+    transition: opacity 0.3s, transform 0.2s; position: relative; overflow: hidden;
+  }
+  .waitlist-btn::after {
+    content: ''; position: absolute; inset: 0;
+    background: rgba(255,255,255,0.15); transform: translateX(-100%); transition: transform 0.3s;
+  }
+  .waitlist-btn:hover::after { transform: translateX(0); }
+  .waitlist-btn:hover { transform: translateY(-1px); }
+  .waitlist-btn:disabled { opacity: 0.6; transform: none; }
+  .form-note {
+    margin-top: 1.2rem; font-family: 'Space Mono', monospace;
+    font-size: 0.62rem; letter-spacing: 0.1em; color: var(--muted); transition: color 0.3s;
+  }
+  .form-note.success { color: var(--gold); font-size: 0.72rem; }
+  .form-note.error { color: var(--orange); }
+
+  /* PHONE SELECTOR */
+  .phone-group { flex-wrap: wrap; }
+  .flag-btn {
+    background: rgba(255,255,255,0.04); border: 1px solid rgba(232,160,32,0.12);
+    border-right: none; padding: 0 0.9rem; min-height: 50px;
+    display: flex; align-items: center; gap: 0.4rem;
+    cursor: none; font-size: 0.85rem; color: var(--cream);
+    white-space: nowrap; transition: background 0.2s; flex-shrink: 0;
+  }
+  .flag-btn:hover { background: rgba(232,160,32,0.08); }
+  #dialCode { font-family: 'Space Mono', monospace; font-size: 0.72rem; color: var(--gold); }
+  .phone-input { border-left: none !important; flex: 1; min-width: 120px; padding-left: 0.8rem !important; }
+  .country-dropdown {
+    position: absolute; top: calc(100% + 6px); left: 0; width: 320px;
+    background: #111; border: 1px solid rgba(232,160,32,0.2);
+    z-index: 200; display: none; flex-direction: column;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+  }
+  .country-dropdown.open { display: flex; }
+  .country-search {
+    background: rgba(255,255,255,0.04); border: none;
+    border-bottom: 1px solid rgba(232,160,32,0.1);
+    padding: 0.8rem 1rem; color: var(--cream);
+    font-family: 'Syne', sans-serif; font-size: 0.85rem; outline: none;
+  }
+  .country-list {
+    max-height: 220px; overflow-y: auto;
+    scrollbar-width: thin; scrollbar-color: rgba(232,160,32,0.3) transparent;
+  }
+  .country-option {
+    display: flex; align-items: center; gap: 0.7rem;
+    padding: 0.6rem 1rem; cursor: pointer; font-size: 0.85rem; color: var(--text);
+    transition: background 0.15s; border-bottom: 1px solid rgba(255,255,255,0.03);
+  }
+  .country-option:hover { background: rgba(232,160,32,0.08); color: var(--cream); }
+  .c-flag { font-size: 1.1rem; } .c-name { flex: 1; }
+  .c-dial { font-family: 'Space Mono', monospace; font-size: 0.7rem; color: var(--gold); }
+  .phone-error {
+    font-family: 'Space Mono', monospace; font-size: 0.6rem; color: var(--orange);
+    letter-spacing: 0.1em; margin-top: 0.3rem; display: none; width: 100%;
+  }
+  .phone-error.visible { display: block; }
+
+  /* FOOTER */
+  footer {
+    padding: 3rem 4rem;
+    border-top: 1px solid rgba(232,160,32,0.1);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.5rem;
+    font-weight: 900;
+    color: var(--gold);
+  }
+  footer p {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+  }
+  .footer-links { display: flex; gap: 2rem; }
+  .footer-links a {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.1em;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    transition: color 0.3s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  .feature-promise {
+    color: rgba(232,160,32,0.7);
+    font-size: 0.85rem;
+    line-height: 1.6;
+    margin-top: 0.8rem;
+    font-style: italic;
+  }
+
+  /* EXTRAS GRID */
+  .extras-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.5rem;
+    margin-top: 1.5rem;
+  }
+  .extra-card {
+    background: rgba(26,26,26,0.6);
+    border: 1px solid rgba(255,255,255,0.06);
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    position: relative;
+    transition: border-color 0.3s, background 0.3s;
+  }
+  .extra-card:hover {
+    border-color: rgba(232,160,32,0.2);
+    background: rgba(232,160,32,0.03);
+  }
+  .extra-icon {
+    font-size: 1.5rem;
+    opacity: 0.8;
+  }
+  .extra-body h4 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--cream);
+    margin-bottom: 0.5rem;
+    letter-spacing: 0.02em;
+  }
+  .extra-body p {
+    color: var(--muted);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .extra-pill {
+    display: inline-block;
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.3);
+    border: 1px solid rgba(255,255,255,0.1);
+    padding: 0.25rem 0.7rem;
+    border-radius: 100px;
+    align-self: flex-start;
+  }
+  .scroll-indicator {
+    position: absolute;
+    bottom: 3rem; left: 50%;
+    transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+    opacity: 0;
+    animation: fadeUp 1s ease 1.5s forwards;
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollLine 2s ease-in-out infinite;
+  }
+  @keyframes scrollLine {
+    0% { transform: scaleY(0); transform-origin: top; }
+    50% { transform: scaleY(1); transform-origin: top; }
+    51% { transform: scaleY(1); transform-origin: bottom; }
+    100% { transform: scaleY(0); transform-origin: bottom; }
+  }
+  .scroll-text {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+
+  /* Mobile */
+  @media (max-width: 768px) {
+    nav { padding: 1.2rem 1.5rem; }
+    nav ul { display: none; }
+    .hero, .section { padding: 6rem 1.5rem 4rem; }
+    .features-grid { grid-template-columns: 1fr; }
+    .extras-grid { grid-template-columns: 1fr; }
+    .feature-card { border-right: none !important; }
+    .steps { grid-template-columns: 1fr; }
+    .step-visual { display: none; }
+    .cta-section { padding: 6rem 1.5rem; }
+    .email-form { flex-direction: column; }
+    .email-form button { padding: 1rem; }
+    footer { flex-direction: column; gap: 1.5rem; text-align: center; }
+    .hero-stats { gap: 1.5rem; flex-wrap: wrap; }
+    .quote-section { padding: 4rem 1.5rem; }
+    .steps-list { padding: 2rem 1.5rem; }
+  }
+
+  /* Observed fade-in */
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Clickable feature cards — subtle but clear */
+  .feature-card[onclick] {
+    cursor: pointer;
+  }
+
+  /* Steady bottom border — always visible, shows it's interactive */
+  .feature-card[onclick]::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, var(--gold), var(--orange));
+    opacity: 0.35;
+    transition: opacity 0.3s, transform 0.35s ease;
+    transform: scaleX(1);
+  }
+  .feature-card[onclick]:hover::after {
+    opacity: 1;
+  }
+
+  /* Small "Accéder →" chip always visible at bottom of card */
+  .feature-card[onclick] .feature-tag::after {
+    content: ' → Accéder';
+    font-size: 0.55rem;
+    opacity: 0.55;
+    transition: opacity 0.2s;
+  }
+  .feature-card[onclick]:hover .feature-tag::after {
+    opacity: 1;
+  }
+
+  /* Icon gets a ring on hover to draw attention */
+  .feature-card[onclick] .feature-icon {
+    transition: transform 0.25s, box-shadow 0.25s;
+    box-shadow: 0 0 0 0 rgba(232,160,32,0);
+  }
+  .feature-card[onclick]:hover .feature-icon {
+    transform: scale(1.08);
+    box-shadow: 0 0 0 4px rgba(232,160,32,0.18);
+  }
+
+  /* Slightly lift the whole card on hover */
+  .feature-card[onclick]:hover {
+    background: rgba(232,160,32,0.05) !important;
+    transform: translateY(-2px);
+    transition: background 0.3s, transform 0.25s;
+  }
+
+  /* ── ZED SPACES quick-access bar ── */
+  .zed-spaces {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid rgba(232,160,32,0.12);
+  }
+  .space-card {
+    display: flex;
+    align-items: center;
+    gap: 1.1rem;
+    padding: 1.4rem 2rem;
+    text-decoration: none;
+    border-right: 1px solid rgba(232,160,32,0.12);
+    position: relative;
+    transition: background 0.25s;
+    overflow: hidden;
+  }
+  .space-card:last-child { border-right: none; }
+  .space-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--space-accent, var(--gold));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .space-card:hover::before { transform: scaleX(1); }
+  .space-card:hover { background: rgba(255,255,255,0.03); }
+  .space-card:hover .space-icon-wrap {
+    box-shadow: 0 0 0 5px var(--space-glow, rgba(232,160,32,0.15));
+  }
+  .space-card:hover .space-arrow { opacity: 1; transform: translateX(3px); }
+
+  .space-icon-wrap {
+    width: 42px; height: 42px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--space-bg, rgba(232,160,32,0.08));
+    border: 1px solid var(--space-border, rgba(232,160,32,0.18));
+    flex-shrink: 0;
+    transition: box-shadow 0.25s;
+  }
+  .space-icon { font-size: 1.15rem; line-height: 1; }
+  .space-body { flex: 1; min-width: 0; }
+  .space-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--cream);
+    white-space: nowrap;
+  }
+  .space-sub {
+    font-size: 0.68rem;
+    color: var(--text);
+    margin-top: 0.18rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .space-arrow {
+    font-family: 'Space Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--space-accent, var(--gold));
+    opacity: 0.4;
+    transition: opacity 0.2s, transform 0.2s;
+    flex-shrink: 0;
+  }
+
+  /* Per-card accent colours */
+  .space-library {
+    --space-accent: var(--gold);
+    --space-bg: rgba(232,160,32,0.07);
+    --space-border: rgba(232,160,32,0.18);
+    --space-glow: rgba(232,160,32,0.15);
+  }
+  .space-community {
+    --space-accent: #00D4FF;
+    --space-bg: rgba(0,212,255,0.07);
+    --space-border: rgba(0,212,255,0.18);
+    --space-glow: rgba(0,212,255,0.14);
+  }
+  .space-arena {
+    --space-accent: #FF5C1A;
+    --space-bg: rgba(255,92,26,0.07);
+    --space-border: rgba(255,92,26,0.18);
+    --space-glow: rgba(255,92,26,0.14);
+  }
+
+  /* Light mode overrides */
+  body.light .space-card:hover { background: rgba(0,0,0,0.025); }
+  body.light .space-label { color: var(--ink, #1A1510); }
+
+  /* Mobile */
+  @media(max-width: 768px) {
+    .zed-spaces { grid-template-columns: 1fr; }
+    .space-card { border-right: none; border-bottom: 1px solid rgba(232,160,32,0.1); padding: 1rem 1.2rem; }
+    .space-card:last-child { border-bottom: none; }
+    .space-sub { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">Z<span>E</span>D</div>
+  <ul>
+    <li><a href="zed-library.html">ZED Library</a></li>
+    <li><a href="zed-community.html">Communauté</a></li>
+    <li><a href="zed-place-publique.html">Place Publique</a></li>
+    <li><a href="#waitlist" class="nav-cta">Rejoindre</a></li>
+  </ul>
+  <button class="theme-toggle" id="themeToggle" title="Changer le thème">🌙</button>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+
+  <p class="hero-tag">Plateforme pour créateurs africains</p>
+  <h1>
+    Scroll<br>
+    <span class="line-gold">plus</span><br>
+    <span class="line-outline">intelligent</span>
+  </h1>
+  <p class="hero-sub">
+    ZED transforme ton temps d'écran en capital réel. Apprends en 60 secondes, connecte-toi à une communauté qui comprend le même langage que toi, et relève des défis quotidiens.
+  </p>
+  <div class="hero-actions">
+    <a href="#waitlist" class="btn-primary">Rejoindre la liste d'attente</a>
+    <a href="#features" class="btn-ghost">Découvrir ZED ↓</a>
+  </div>
+  <div class="hero-stats">
+    <div class="stat-item">
+      <span class="stat-num">3</span>
+      <span class="stat-label">Espaces unifiés</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">60s</span>
+      <span class="stat-label">Pour apprendre</span>
+    </div>
+    <div class="stat-item">
+      <span class="stat-num">∞</span>
+      <span class="stat-label">Connexions possibles</span>
+    </div>
+  </div>
+
+  <div class="scroll-indicator">
+    <div class="scroll-line"></div>
+    <span class="scroll-text">Explorer</span>
+  </div>
+</section>
+
+<!-- QUICK ACCESS — 3 spaces -->
+<section class="zed-spaces" id="spaces">
+  <a href="zed-library.html" class="space-card space-library">
+    <div class="space-icon-wrap">
+      <span class="space-icon">📚</span>
+    </div>
+    <div class="space-body">
+      <div class="space-label">ZED Library</div>
+      <div class="space-sub">Vidéos &amp; ebooks · 100% gratuit</div>
+    </div>
+    <div class="space-arrow">→</div>
+  </a>
+  <a href="zed-community.html" class="space-card space-community">
+    <div class="space-icon-wrap">
+      <span class="space-icon">💬</span>
+    </div>
+    <div class="space-body">
+      <div class="space-label">Communauté</div>
+      <div class="space-sub">Smart digest · Cercles de discussion</div>
+    </div>
+    <div class="space-arrow">→</div>
+  </a>
+  <a href="zed-place-publique.html" class="space-card space-arena">
+    <div class="space-icon-wrap">
+      <span class="space-icon">🏟</span>
+    </div>
+    <div class="space-body">
+      <div class="space-label">Place Publique</div>
+      <div class="space-sub">Défis &amp; duels · Jeux de cerveau</div>
+    </div>
+    <div class="space-arrow">→</div>
+  </a>
+</section>
+
+<!-- FEATURES -->
+<section class="section" id="features">
+  <p class="section-label reveal">Ce que ZED change</p>
+  <h2 class="section-title reveal">Trois espaces.<br>Une seule mission.</h2>
+
+  <!-- 3 Main features - big cards -->
+  <div class="features-grid">
+
+    <!-- Feature 1 -->
+    <div class="feature-card reveal" id="apprendre" onclick="window.location='zed-library.html'" style="cursor:pointer">
+      <span class="feature-num">01</span>
+      <div class="feature-icon">⚡</div>
+      <h3>ZED Library</h3>
+      <p>Des mini cours et astuces rapides en 60 secondes dans des domaines variés. Format vidéo ou textuel dynamique pour maîtriser des outils, des langues ou des soft skills sans effort conscient.</p>
+      <p class="feature-promise">Apprendre quelque chose d'utile pendant une pause café, avec un système de progression XP qui rend l'apprentissage aussi addictif qu'un jeu.</p>
+      <span class="feature-tag">L'anti-TikTok</span>
+    </div>
+
+    <!-- Feature 2 -->
+    <div class="feature-card reveal" id="communaute" onclick="window.location='zed-community.html'" style="cursor:pointer">
+      <span class="feature-num">02</span>
+      <div class="feature-icon">🧠</div>
+      <h3>Smart Community</h3>
+      <p>Même flow, même vibe, même langage. Demande l'avis des autres, suis les débats, les astuces et les demandes de collaborations. Tu t'es absenté pendant des jours ? Plus besoin de remonter 300 messages.</p>
+      <p class="feature-promise">L'IA génère des résumés automatiques, extrait les To-Do lists et synthétise les meilleures idées en un clic. De la discussion à l'exécution stratégique immédiate.</p>
+      <span class="feature-tag">Même langage</span>
+    </div>
+
+    <!-- Feature 3 -->
+    <div class="feature-card reveal" id="defi" onclick="window.location='zed-place-publique.html'" style="cursor:pointer">
+      <span class="feature-num">03</span>
+      <div class="feature-icon">🌍</div>
+      <h3>La Place Publique</h3>
+      <p>Le Rendez-vous des Cerveaux. Un mini-jeu quotidien unique, accessible à tous, basé sur la logique, la culture ou la rapidité.</p>
+      <p class="feature-promise">Créer un rituel quotidien sain qui stimule l'intellect et le sentiment d'appartenance à une communauté mondiale, sans jamais consommer ton temps disponible.</p>
+      <span class="feature-tag">Le Rituel Mondial</span>
+    </div>
+
+  </div>
+
+  <!-- 3 Extra features - compact pills, no numbers -->
+  <div class="extras-grid">
+    <div class="extra-card reveal">
+      <div class="extra-icon">🏆</div>
+      <div class="extra-body">
+        <h4>Gamification Utile</h4>
+        <p>Duel tes amis sur un quiz de 15 secondes. Accumule un streak multi-sujets. Débloque des badges certifiants reconnus par des partenaires réels — pas juste des trophées numériques.</p>
+      </div>
+      <span class="extra-pill">Récompenses réelles</span>
+    </div>
+    <div class="extra-card reveal">
+      <div class="extra-icon">🔍</div>
+      <div class="extra-body">
+        <h4>Répertoire de Talents</h4>
+        <p>L'IA observe tes contributions. Si tu aides souvent sur le marketing, tu rejoins automatiquement le tag "Expert Marketing". Ton annuaire professionnel se construit en vivant.</p>
+      </div>
+      <span class="extra-pill">Talent automatique</span>
+    </div>
+    <div class="extra-card reveal">
+      <div class="extra-icon">🌱</div>
+      <div class="extra-body">
+        <h4>Impact Réel</h4>
+        <p>Chaque défi communautaire réussi débloque un micro-don financé par des sponsors éthiques. ZED transforme le scroll en action concrète pour une cause mondiale.</p>
+      </div>
+      <span class="extra-pill">Sponsor éthique</span>
+    </div>
+  </div>
+</section>
+
+<!-- QUOTE -->
+<div class="quote-section">
+  <blockquote class="reveal">
+    "Le doomscrolling vole ton temps.<br>
+    ZED te le <em>rend</em>."
+  </blockquote>
+  <p class="quote-author reveal">— La promesse ZED</p>
+</div>
+
+<!-- HOW IT WORKS -->
+<section class="section">
+  <p class="section-label reveal">Comment ça marche</p>
+  <h2 class="section-title reveal">Simple comme<br>un scroll.</h2>
+
+  <div class="steps">
+    <div class="step-visual">
+      <div class="phone-mock">
+        <div class="phone-screen">
+          <div class="phone-card">
+            <div class="phone-card-dot"></div>
+            <div class="phone-card-bar gold"></div>
+            <div class="phone-card-bar short"></div>
+          </div>
+          <div class="phone-card">
+            <div class="phone-card-bar" style="width:80%; background: rgba(255,92,26,0.4)"></div>
+            <div class="phone-card-bar short"></div>
+          </div>
+          <div class="phone-card">
+            <div class="phone-card-bar" style="width:50%"></div>
+            <div class="phone-card-bar short"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="steps-list">
+      <div class="step-item reveal">
+        <span class="step-n">01</span>
+        <div class="step-content">
+          <h4><a href="zed-library.html" style="color:inherit;text-decoration:none">Ta Mini ZED-LIBRARY →</a></h4>
+          <p>Apprends en 60 secondes ce que tu ne ferais même pas en 6h de scroll. Zéro théorie inutile. Que ce soit une ligne de code, une technique de vente ou une astuce fiscale, tu as accès à une variété de cours gratuitement.</p>
+        </div>
+      </div>
+      <div class="step-item reveal">
+        <span class="step-n">02</span>
+        <div class="step-content">
+          <h4><a href="zed-community.html" style="color:inherit;text-decoration:none">Rejoins ta communauté →</a></h4>
+          <p>Actualité, débat, sondage... Fini le bruit des groupes WhatsApp saturés. Notre IA filtre les discussions et te livre un <em>Smart Digest</em> de tous les messages manqués. Ne lis plus 300 messages — lis les 3 lignes qui comptent pour ton business.</p>
+        </div>
+      </div>
+      <div class="step-item reveal">
+        <span class="step-n">03</span>
+        <div class="step-content">
+          <h4><a href="zed-place-publique.html" style="color:inherit;text-decoration:none">La Place Publique →</a></h4>
+          <p>C'est comme une cour de récréation où tu peux défier les autres membres. Jeux de logique, culture, rapidité, concentration — un rituel quotidien qui stimule sans jamais te consumer.</p>
+        </div>
+      </div>
+      <div class="step-item reveal">
+        <span class="step-n">04</span>
+        <div class="step-content">
+          <h4>Transforme ton temps en capital</h4>
+          <p>En plus d'une communauté, nous t'offrons une bibliothèque gratuite et une expérience pour te détendre. Chaque minute sur ZED est une minute qui travaille pour toi.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA / WAITLIST -->
+<section class="cta-section" id="waitlist">
+  <h2 class="reveal">Sois parmi<br>les <span>premiers</span>.</h2>
+  <p class="reveal">ZED arrive bientôt. Rejoins la liste d'attente et façonne la plateforme avec nous.</p>
+  <div class="waitlist-box reveal">
+    <form onsubmit="handleSubmit(event)">
+      <div class="waitlist-fields">
+        <div class="input-group">
+          <span class="input-icon">✉</span>
+          <input class="waitlist-input" type="email" id="emailInput" placeholder="ton@email.com" required autocomplete="email">
+        </div>
+        <div class="input-group phone-group">
+          <button type="button" class="flag-btn" id="flagBtn" title="Choisir le pays">
+            <span id="flagEmoji">🌍</span>
+            <span id="dialCode">+...</span>
+            <svg width="10" height="6" viewBox="0 0 10 6" fill="none" style="opacity:0.5"><path d="M1 1l4 4 4-4" stroke="#E8A020" stroke-width="1.5" stroke-linecap="round"/></svg>
+          </button>
+          <input class="waitlist-input phone-input" type="tel" id="phoneInput" placeholder="77 000 00 00" autocomplete="tel" inputmode="numeric">
+          <span class="optional-label">Optionnel</span>
+          <div class="country-dropdown" id="countryDropdown">
+            <input class="country-search" type="text" id="countrySearch" placeholder="Rechercher un pays...">
+            <div class="country-list" id="countryList"></div>
+          </div>
+          <span class="phone-error" id="phoneError"></span>
+        </div>
+      </div>
+      <button class="waitlist-btn" type="submit" id="submitBtn">Rejoindre la liste →</button>
+    </form>
+    <p class="form-note" id="formNote">Zéro spam. On te prévient le jour de l'ouverture.</p>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">ZED</div>
+  <div class="footer-links">
+    <a href="#">Instagram</a>
+    <a href="#">Twitter / X</a>
+    <a href="#">LinkedIn</a>
+  </div>
+  <p>© 2025 ZED — Tous droits réservés</p>
+</footer>
+
+<script>
+  // Custom cursor
+  const cursor = document.getElementById('cursor');
+  const ring = document.getElementById('cursorRing');
+  let mx = 0, my = 0, rx = 0, ry = 0;
+  document.addEventListener('mousemove', e => { mx = e.clientX; my = e.clientY; });
+  function animCursor() {
+    cursor.style.left = mx + 'px';
+    cursor.style.top = my + 'px';
+    rx += (mx - rx) * 0.12;
+    ry += (my - ry) * 0.12;
+    ring.style.left = rx + 'px';
+    ring.style.top = ry + 'px';
+    requestAnimationFrame(animCursor);
+  }
+  animCursor();
+  document.querySelectorAll('a, button, input').forEach(el => {
+    el.addEventListener('mouseenter', () => { ring.style.width = '60px'; ring.style.height = '60px'; cursor.style.transform = 'translate(-50%,-50%) scale(0.5)'; });
+    el.addEventListener('mouseleave', () => { ring.style.width = '36px'; ring.style.height = '36px'; cursor.style.transform = 'translate(-50%,-50%) scale(1)'; });
+  });
+
+  // Scroll reveal
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), 100);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  // Staggered children in grid
+  document.querySelectorAll('.features-grid .feature-card').forEach((card, i) => {
+    card.style.transitionDelay = (i * 0.1) + 's';
+  });
+
+  // Theme toggle
+  const themeBtn = document.getElementById('themeToggle');
+  try {
+    const savedTheme = localStorage.getItem('zed-theme');
+    if (savedTheme === 'light') { document.body.classList.add('light'); themeBtn.textContent = '☀️'; }
+  } catch(e) {}
+  themeBtn.addEventListener('click', () => {
+    document.body.classList.toggle('light');
+    const isLight = document.body.classList.contains('light');
+    themeBtn.textContent = isLight ? '☀️' : '🌙';
+    try { localStorage.setItem('zed-theme', isLight ? 'light' : 'dark'); } catch(e) {}
+  });
+
+  // ── COUNTRY PHONE SELECTOR ──────────────────────────────────────────────
+  const COUNTRIES = [
+    {name:"Bénin",flag:"🇧🇯",dial:"+229",code:"BJ",len:[8]},
+    {name:"Sénégal",flag:"🇸🇳",dial:"+221",code:"SN",len:[9]},
+    {name:"Côte d'Ivoire",flag:"🇨🇮",dial:"+225",code:"CI",len:[10]},
+    {name:"Mali",flag:"🇲🇱",dial:"+223",code:"ML",len:[8]},
+    {name:"Burkina Faso",flag:"🇧🇫",dial:"+226",code:"BF",len:[8]},
+    {name:"Niger",flag:"🇳🇪",dial:"+227",code:"NE",len:[8]},
+    {name:"Togo",flag:"🇹🇬",dial:"+228",code:"TG",len:[8]},
+    {name:"Guinée",flag:"🇬🇳",dial:"+224",code:"GN",len:[9]},
+    {name:"Cameroun",flag:"🇨🇲",dial:"+237",code:"CM",len:[9]},
+    {name:"Nigeria",flag:"🇳🇬",dial:"+234",code:"NG",len:[10,11]},
+    {name:"Ghana",flag:"🇬🇭",dial:"+233",code:"GH",len:[9,10]},
+    {name:"Maroc",flag:"🇲🇦",dial:"+212",code:"MA",len:[9]},
+    {name:"Algérie",flag:"🇩🇿",dial:"+213",code:"DZ",len:[9]},
+    {name:"Tunisie",flag:"🇹🇳",dial:"+216",code:"TN",len:[8]},
+    {name:"Égypte",flag:"🇪🇬",dial:"+20",code:"EG",len:[10]},
+    {name:"Kenya",flag:"🇰🇪",dial:"+254",code:"KE",len:[9]},
+    {name:"Éthiopie",flag:"🇪🇹",dial:"+251",code:"ET",len:[9]},
+    {name:"Tanzanie",flag:"🇹🇿",dial:"+255",code:"TZ",len:[9]},
+    {name:"Rwanda",flag:"🇷🇼",dial:"+250",code:"RW",len:[9]},
+    {name:"Congo (RDC)",flag:"🇨🇩",dial:"+243",code:"CD",len:[9]},
+    {name:"Gabon",flag:"🇬🇦",dial:"+241",code:"GA",len:[8]},
+    {name:"France",flag:"🇫🇷",dial:"+33",code:"FR",len:[9]},
+    {name:"Belgique",flag:"🇧🇪",dial:"+32",code:"BE",len:[9]},
+    {name:"Suisse",flag:"🇨🇭",dial:"+41",code:"CH",len:[9]},
+    {name:"Canada",flag:"🇨🇦",dial:"+1",code:"CA",len:[10]},
+    {name:"États-Unis",flag:"🇺🇸",dial:"+1",code:"US",len:[10]},
+    {name:"Royaume-Uni",flag:"🇬🇧",dial:"+44",code:"GB",len:[10]},
+    {name:"Allemagne",flag:"🇩🇪",dial:"+49",code:"DE",len:[10,11]},
+    {name:"Espagne",flag:"🇪🇸",dial:"+34",code:"ES",len:[9]},
+    {name:"Portugal",flag:"🇵🇹",dial:"+351",code:"PT",len:[9]},
+    {name:"Pays-Bas",flag:"🇳🇱",dial:"+31",code:"NL",len:[9]},
+    {name:"Italie",flag:"🇮🇹",dial:"+39",code:"IT",len:[10]},
+    {name:"Brésil",flag:"🇧🇷",dial:"+55",code:"BR",len:[10,11]},
+    {name:"Chine",flag:"🇨🇳",dial:"+86",code:"CN",len:[11]},
+    {name:"Inde",flag:"🇮🇳",dial:"+91",code:"IN",len:[10]},
+    {name:"Japon",flag:"🇯🇵",dial:"+81",code:"JP",len:[10,11]},
+    {name:"Corée du Sud",flag:"🇰🇷",dial:"+82",code:"KR",len:[9,10]},
+  ];
+
+  let selectedCountry = COUNTRIES[0];
+  let FILTERED = [...COUNTRIES];
+
+  function renderCountries(list) {
+    document.getElementById('countryList').innerHTML = list.map((c, i) =>
+      `<div class="country-option" onclick="selectCountry(FILTERED[${i}])">
+        <span class="c-flag">${c.flag}</span>
+        <span class="c-name">${c.name}</span>
+        <span class="c-dial">${c.dial}</span>
+      </div>`
+    ).join('');
+  }
+  renderCountries(FILTERED);
+
+  function selectCountry(c) {
+    selectedCountry = c;
+    document.getElementById('flagEmoji').textContent = c.flag;
+    document.getElementById('dialCode').textContent = c.dial;
+    document.getElementById('countryDropdown').classList.remove('open');
+    document.getElementById('phoneInput').focus();
+    validatePhone();
+  }
+
+  // Toggle dropdown only on click — hidden by default
+  document.getElementById('flagBtn').addEventListener('click', (e) => {
+    e.stopPropagation();
+    const dd = document.getElementById('countryDropdown');
+    dd.classList.toggle('open');
+    if (dd.classList.contains('open')) document.getElementById('countrySearch').focus();
+  });
+
+  document.getElementById('countrySearch').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase();
+    FILTERED = COUNTRIES.filter(c => c.name.toLowerCase().includes(q) || c.dial.includes(q));
+    renderCountries(FILTERED);
+  });
+
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.phone-group')) {
+      document.getElementById('countryDropdown').classList.remove('open');
+    }
+  });
+
+  // Auto-detect via ipapi.co — sets flag silently, no list shown
+  (async function detectCountry() {
+    try {
+      const res = await fetch('https://ipapi.co/json/');
+      const data = await res.json();
+      if (data && data.country_code) {
+        const found = COUNTRIES.find(c => c.code === data.country_code.toUpperCase());
+        if (found) selectCountry(found);
+      }
+    } catch(e) { /* silently fallback to Bénin */ }
+  })();
+
+  function validatePhone() {
+    const raw = document.getElementById('phoneInput').value.replace(/\D/g, '');
+    const errEl = document.getElementById('phoneError');
+    if (!raw) { errEl && errEl.classList.remove('visible'); return true; }
+    const valid = selectedCountry.len.includes(raw.length);
+    if (errEl) {
+      errEl.textContent = valid ? '' : `Format attendu : ${selectedCountry.len.join(' ou ')} chiffres pour ${selectedCountry.name}`;
+      errEl.classList.toggle('visible', !valid);
+    }
+    return valid;
+  }
+  document.getElementById('phoneInput').addEventListener('input', validatePhone);
+  document.getElementById('phoneInput').addEventListener('keypress', (e) => {
+    if (!/[\d\s\-]/.test(e.key)) e.preventDefault();
+  });
+
+  // Form submit — Google Sheets
+  async function handleSubmit(e) {
+    e.preventDefault();
+    const email = document.getElementById('emailInput').value.trim();
+    const phoneRaw = document.getElementById('phoneInput').value.trim();
+    const phone = phoneRaw ? (selectedCountry.dial + ' ' + phoneRaw) : '';
+    const note = document.getElementById('formNote');
+    const btn = document.getElementById('submitBtn');
+
+    if (!email) return;
+    if (phoneRaw && !validatePhone()) {
+      document.getElementById('phoneInput').focus();
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = 'Envoi en cours...';
+    note.className = 'form-note';
+    note.textContent = '';
+
+    try {
+      await fetch("https://script.google.com/macros/s/AKfycbz62nPppN6St-zWJwlnMoLc6fNTwG8VZOwteEXSi2k-s1lVtbBhBipi4-9MfsaGqxIU/exec", {
+        method: "POST", mode: "no-cors",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, phone })
+      });
+      note.textContent = '✓ Merci ! Tu seras parmi les premiers à découvrir ZED.';
+      note.className = 'form-note success';
+      document.getElementById('emailInput').value = '';
+      document.getElementById('phoneInput').value = '';
+      btn.textContent = '✓ Inscrit(e) !';
+    } catch (err) {
+      note.textContent = '⚠ Une erreur est survenue. Réessaie dans un instant.';
+      note.className = 'form-note error';
+      btn.disabled = false;
+      btn.textContent = 'Rejoindre la liste →';
+    }
+  }
+
+  // Smooth scroll
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', e => {
+      e.preventDefault();
+      const target = document.querySelector(a.getAttribute('href'));
+      if (target) target.scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+</script>
+
+</body>
+</html>
